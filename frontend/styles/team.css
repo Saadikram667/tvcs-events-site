@@ -1,0 +1,30 @@
+/* team: styles for this area only. Add rules here, not in main.css. */
+
+/* Team cards: a faded campus photo behind the content. The layers sit under the card's text (isolation + z-index:-1), so the
+   portrait, name, role badge and bio stay crisp. --campus is set inline on #soc-team only when a ready photo exists. */
+.tc{overflow:hidden;isolation:isolate}
+.tc::before,.tc::after{content:"";position:absolute;pointer-events:none;z-index:-1}
+/* no photo yet: a quiet gold glow over a faint circuit grid */
+.tc::before{inset:0;background:
+  radial-gradient(120% 90% at 100% 0,rgba(var(--accr),.16),transparent 60%),
+  linear-gradient(rgba(var(--accr),.07) 1px,transparent 1px) 0 0/22px 22px,
+  linear-gradient(90deg,rgba(var(--accr),.07) 1px,transparent 1px) 0 0/22px 22px}
+[data-campus] .tc::before{inset:0;background:var(--campus) center/cover no-repeat;opacity:.72}
+/* the scrim follows the theme (--bgr), so text keeps WCAG AA contrast on any photo in dark and light */
+[data-campus] .tc::after{inset:0;background:linear-gradient(180deg,rgba(var(--bgr),.22) 0%,rgba(var(--bgr),.58) 46%,rgba(var(--bgr),.88) 100%)}
+[data-campus] .tc h3,[data-campus] .tc p{text-shadow:0 1px 10px rgba(var(--bgr),.9)}
+
+/* Feedback and certificate forms */
+.fe{margin:6px 0 0;font-size:13px;color:var(--err)}
+.fld [aria-invalid="true"]{border-color:var(--err)}
+.stars[aria-invalid="true"] button,.use.bad span{border-color:var(--err)}
+fieldset.fld{border:0;padding:0;margin:16px 0 0;min-width:0}
+fieldset.fld legend{padding:0;margin-bottom:6px;font-size:14px;font-weight:600}
+.fld .use{display:flex;gap:8px}
+.fld .use label{flex:1 1 0;position:relative;display:block;margin:0}
+.use input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+.use span{display:flex;align-items:center;justify-content:center;height:46px;border-radius:10px;border:1px solid var(--field);background:var(--surface2);color:var(--muted);font-weight:600}
+.use input:checked+span{color:var(--amber);border-color:var(--amber)}
+.use input:focus-visible+span{outline:2px solid var(--amber-lt);outline-offset:3px}
+.use-ends{display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-size:12px;color:var(--muted)}
+.cnt{margin-top:6px;text-align:right;font-size:12px;color:var(--muted)}

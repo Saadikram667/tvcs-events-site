@@ -1,0 +1,7 @@
+{% extends "email/_layout.html" %}{% block title %}Your ticket link{% endblock %}{% block body %}
+<p style="margin:0 0 16px;">Hi {{ name }},</p>
+<p style="margin:0 0 16px;">You asked for your ticket for <b>{{ event.name }}</b>. Use this button to open it. The link works for {{ minutes }} minutes.</p>
+<p style="margin:0 0 16px;"><a href="{{ link }}" style="display:inline-block;padding:12px 20px;background:#121214;color:#ece8df;text-decoration:none;border-radius:6px;">Open my ticket</a></p>
+<p style="margin:0 0 8px;font-size:13px;color:#4a463e;">Or paste this address into your browser:<br>{{ link }}</p>
+<p style="margin:0;font-size:13px;color:#4a463e;">If you did not ask for this, ignore this email. Nobody can see your ticket without the link.</p>
+{% endblock %}

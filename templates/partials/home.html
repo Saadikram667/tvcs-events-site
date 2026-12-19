@@ -1,0 +1,27 @@
+{% load static %}
+<div class="on wrap" id="home" data-rail="Start" data-view="home">
+  <div class="hero" id="hero">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <div class="chip"><span class="dot"></span><span id="hl">Loading events</span></div>
+        <h1>
+          <span class="ln" style="--i:0"><span>Find an event,</span></span>
+          <span class="ln" style="--i:1"><span>register in a minute,</span></span>
+          <span class="ln" style="--i:2"><span class="red">get your certificate</span></span>
+        </h1>
+        <p class="lead">Browse what is coming up, register the moment doors open, and collect your certificate when it is all done.</p>
+        <div class="cta-row">
+          <a class="btn btn-red" href="#events">Browse upcoming events</a>
+          <a class="btn btn-ghost" href="#certificates">Get my certificate</a>
+        </div>
+        <p class="next"><span class="dim">next event:</span> <b id="typ"></b></p>
+      </div>
+      <div class="scene" id="scene" aria-hidden="true">
+        <svg class="chipsvg pz" id="chipsvg" style="--k:8" viewBox="0 0 500 500" aria-hidden="true"></svg>
+        <div class="codecard" id="codecard"><div class="cch"><i></i><i></i><i></i><span id="ccf">events.py</span></div><pre id="ccb"></pre></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="on marquee" aria-hidden="true" data-view="home"><div class="mtrack" id="mq"></div></div>

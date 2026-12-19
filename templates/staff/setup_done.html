@@ -1,0 +1,14 @@
+{% extends "staff/base.html" %}
+{% block page_title %}Two-step sign-in{% endblock %}
+{% block content %}
+{% if already %}
+<h1>Two-step sign-in is on</h1>
+<div class="ok">An authenticator is already registered for your account. To replace it, ask an administrator.</div>
+<div class="staff-links"><a href="{% url 'staff:2fa-backup-codes' %}">Get new backup codes</a><a href="{{ next|default:'/staff/' }}">Continue</a></div>
+{% else %}
+<h1>Save your backup codes</h1>
+<div class="ok" role="status">Two-step sign-in is on. Each code below works once if you lose your phone. They are shown only now: save them somewhere safe.</div>
+<ul class="staff-codes">{% for c in codes %}<li>{{ c }}</li>{% endfor %}</ul>
+<a class="btn btn-red" href="{{ next|default:'/staff/' }}">I have saved them, continue</a>
+{% endif %}
+{% endblock %}

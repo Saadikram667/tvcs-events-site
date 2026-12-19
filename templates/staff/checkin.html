@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load vite tz %}
+{% block title %}Check-in: {{ event.name }} | Tech Visionary CS Society{% endblock %}
+{% block assets %}{% vite_assets 'ts/checkin.ts' %}{% endblock %}
+{% block body %}
+<main class="ci-wrap" id="ci" data-event-id="{{ event.pk }}" data-tz="{{ SOCIETY_TIMEZONE }}">
+  <div class="ci-bar">
+    <a class="btn btn-ghost btn-sm" href="/">Back to the site</a>
+    <a class="btn btn-ghost btn-sm" href="{% url 'staff:home' %}">Staff home</a>
+  </div>
+  <p class="tag" style="margin:0">Organisers only</p>
+  <h1 style="margin-top:12px;font-size:clamp(26px,6vw,40px)">Check-in</h1>
+  <p style="margin:6px 0 0"><strong>{{ event.name }}</strong><br>
+    <span class="hint">{% timezone SOCIETY_TIMEZONE %}{{ event.starts_at|date:"D j M Y, H:i" }}{% endtimezone %} · {{ event.venue }}</span><br>
+    <span class="hint">Check-in window: {% timezone SOCIETY_TIMEZONE %}{{ opens_at|date:"j M, H:i" }} to {{ closes_at|date:"j M, H:i" }}{% endtimezone %}</span></p>
+
+  <section class="ci-card" aria-labelledby="ci-count-l">
+    <div class="hint" id="ci-count-l">Checked in</div>
+    <div class="ci-count" id="ci-count" role="status" aria-live="polite" aria-atomic="true">{{ event.checked_in_count|default:"-" }}</div>
+  </section>
+
+  <section class="ci-card" aria-labelledby="ci-scan-h">
+    <h2 id="ci-scan-h" style="font-size:20px">Scan a ticket</h2>
+    <p class="hint">Hold the student's QR code in front of the camera. The camera stays on this page only and stops when you leave it.</p>
+    <div class="ci-row" style="margin-top:12px">
+      <button class="btn btn-red" type="button" id="ci-start">Start camera</button>
+      <button class="btn btn-ghost" type="button" id="ci-stop" hidden>Stop camera</button>
+    </div>
+    <div class="ci-video" id="ci-cam" hidden><video id="ci-video" playsinline muted aria-label="Camera preview for scanning QR codes"></video></div>
+    <p class="note" id="ci-cam-msg" role="status" hidden></p>
+  </section>
+
+  <section class="ci-card" aria-labelledby="ci-man-h">
+    <h2 id="ci-man-h" style="font-size:20px">Or type a Student ID</h2>
+    <form id="ci-manual" class="ci-row" novalidate style="margin-top:12px">
+      <div class="fld"><label for="ci-sid">Student ID/ARN number or ticket code</label><input id="ci-sid" maxlength="40" autocomplete="off" autocapitalize="characters" inputmode="text"></div>
+      <button class="btn btn-red" type="submit">Check in</button>
+    </form>
+  </section>
+
+  <div id="ci-result" class="ci-result" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+</main>
+{% endblock %}

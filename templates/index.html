@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block body %}
+{% include "partials/chrome.html" %}
+{% include "partials/header.html" %}
+
+<main id="top" tabindex="-1" style="outline:0">
+{% include "partials/home.html" %}
+{% include "partials/events.html" %}
+{% include "partials/register.html" %}
+{% include "partials/society.html" %}
+{% include "partials/past_events.html" %}
+{% include "partials/memories.html" %}
+{% include "partials/event_page.html" %}
+{% include "partials/reviews.html" %}
+{% include "partials/how_it_works.html" %}
+{% include "partials/more.html" %}
+{% include "partials/feedback.html" %}
+{% include "partials/certificates.html" %}
+{% include "partials/privacy.html" %}
+</main>
+
+{% include "partials/footer.html" %}
+{% include "partials/admin.html" %}
+{% include "partials/floating.html" %}
+{% endblock %}

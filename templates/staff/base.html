@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load staff_assets %}
+{% block title %}{% block page_title %}Staff{% endblock %} | Tech Visionary CS Society{% endblock %}
+{% block assets %}{% staff_assets %}{% endblock %}
+{% block body %}
+<main class="staff-page"><div class="wrap"><div class="panel staff-card">
+<div class="eyebrow">Staff</div>
+{% block content %}{% endblock %}
+</div></div></main>
+{% endblock %}

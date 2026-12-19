@@ -1,0 +1,13 @@
+{% extends "staff/base.html" %}
+{% block page_title %}Two-step sign-in{% endblock %}
+{% block content %}
+<h1>Enter your code</h1>
+<p class="hint" style="font-size:14px">Open your authenticator app and type the 6-digit code, or use one of your backup codes.</p>
+<form method="post" action="{% url 'staff:2fa-verify' %}" novalidate>{% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% if error %}<div class="err" role="alert">{{ error }}</div>{% endif %}
+  <div class="fld"><label for="id_token">Code</label><input id="id_token" name="token" inputmode="numeric" autocomplete="one-time-code" maxlength="16" required autofocus></div>
+  <button class="btn btn-red" type="submit">Verify</button>
+</form>
+<form method="post" action="{% url 'staff:logout' %}">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">Sign out</button></form>
+{% endblock %}

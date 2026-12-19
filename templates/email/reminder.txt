@@ -1,0 +1,14 @@
+{% autoescape off %}Hi {{ name }},
+
+A reminder that your event is coming up.
+
+{{ event.name }}
+{{ when }}
+{{ event.venue }}
+{% if token %}
+Your Ticket ID: {{ token }}
+Show the QR code (attached to this email) at the door.
+{% endif %}
+{{ society }}
+{{ site_url }}
+{% endautoescape %}

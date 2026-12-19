@@ -1,0 +1,44 @@
+{% load static %}
+<section id="events" data-rail="Events" class="on" data-view="home">
+  <div class="wrap carwrap">
+    <div class="head" style="position:relative">
+      <div data-reveal><div class="eyebrow">Upcoming</div><h2>Pick your next event</h2></div>
+      <div class="ctrl" data-reveal style="--d:120">
+        <div class="count" aria-live="polite"><span id="cur">01</span><i></i><span id="tot">01</span></div>
+        <button class="round" id="prev" type="button" aria-label="Previous events"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button class="round red" id="next" type="button" aria-label="Next events"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <div class="pills" id="evf" role="group" aria-label="Filter upcoming events" style="margin-top:28px;position:relative">
+      <button class="pill" type="button" data-ef="all" aria-pressed="true">All Events</button>
+      <button class="pill" type="button" data-ef="open" aria-pressed="false">Registration Open</button>
+      <button class="pill" type="button" data-ef="soon" aria-pressed="false">Registration Opens Soon</button>
+    </div>
+    <div class="track" id="track" tabindex="0" role="region" aria-label="Upcoming events" style="margin-top:24px"></div>
+  </div>
+</section>
+
+<!-- SUGGEST AN EVENT: always shown, also when there are no upcoming events. Ideas are private (docs/API.md, POST /ideas/). -->
+<section id="ideas" data-rail="Suggest" class="on" data-view="home" aria-labelledby="idea-h">
+  <div class="wrap">
+    <div class="panel idea" data-reveal>
+      <div class="eyebrow">Suggest an event</div>
+      <h2 id="idea-h">What should TVCS host next?</h2>
+      <p class="hint" style="font-size:14px;margin-top:10px">Tell us what you would like to see. Ideas are read by the organisers only and are never shown on this site. Event type, name and email are optional; add an email only if you would like a reply.</p>
+      <div id="idea-ok" class="ok" role="status" tabindex="-1" hidden></div>
+      <div id="idea-err" class="err" role="alert" tabindex="-1" hidden></div>
+      <form id="idea-form" novalidate>
+        <div class="fld"><label for="idea-title">Event title <span class="opt">(required)</span></label><input id="idea-title" maxlength="120" autocomplete="off" required aria-describedby="idea-title-e"><div class="fe" id="idea-title-e" aria-live="polite"></div></div>
+        <div class="fld"><label for="idea-desc">Short description <span class="opt">(required)</span></label><textarea id="idea-desc" maxlength="1000" rows="4" required aria-describedby="idea-desc-h idea-desc-e"></textarea>
+          <div class="fmeta"><span class="hint" id="idea-desc-h">What would happen and who is it for? Up to 1000 characters.</span><span class="hint" id="idea-cnt" aria-hidden="true">0 / 1000</span></div><div class="fe" id="idea-desc-e" aria-live="polite"></div></div>
+        <div class="cols">
+          <div class="fld"><label for="idea-type">Event type <span class="opt">(optional)</span></label><select id="idea-type" aria-describedby="idea-type-e"><option value="">No preference</option><option>Workshop</option><option>Talk or seminar</option><option>Competition or hackathon</option><option>Social or networking</option><option>Other</option></select><div class="fe" id="idea-type-e" aria-live="polite"></div></div>
+          <div class="fld"><label for="idea-name">Your name <span class="opt">(optional)</span></label><input id="idea-name" maxlength="80" autocomplete="name" aria-describedby="idea-name-e"><div class="fe" id="idea-name-e" aria-live="polite"></div></div>
+        </div>
+        <div class="fld"><label for="idea-email">Contact email <span class="opt">(optional)</span></label><input id="idea-email" type="email" maxlength="254" autocomplete="email" aria-describedby="idea-email-e"><div class="fe" id="idea-email-e" aria-live="polite"></div></div>
+        <div class="hp" aria-hidden="true"><input id="idea-hp" name="hp_x" type="text" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
+        <button class="btn btn-red" type="submit" id="idea-submit" style="margin-top:22px">Submit My Idea</button>
+      </form>
+    </div>
+  </div>
+</section>

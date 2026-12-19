@@ -1,0 +1,36 @@
+{% load static %}
+<!-- FEEDBACK -->
+<section id="feedback" data-rail="Feedback" data-view="feedback">
+  <div class="wrap">
+    <div data-reveal><div class="eyebrow">Feedback</div><h2>Tell us how it went</h2></div>
+    <div class="two" style="margin-top:44px">
+      <div class="panel" style="flex:1 1 440px" data-reveal>
+        <p class="hint" style="font-size:14px">Open to people who were checked in at the event, while the organisers are collecting feedback for it. Use the Student ID/ARN number and the email address you registered with.</p>
+        <div id="fb-err" class="err" role="alert" tabindex="-1" hidden></div>
+        <div id="fb-ok" class="ok" role="status" tabindex="-1" hidden></div>
+        <form id="fb-form" novalidate>
+          <div class="fld"><label for="fb-ev">Event</label><select id="fb-ev" aria-describedby="fb-ev-e"></select><div class="fe" id="fb-ev-e" data-fe="event" hidden></div></div>
+          <div class="cols">
+            <div class="fld"><label for="fb-sid">Student ID/ARN number</label><input id="fb-sid" placeholder="CS-12345" maxlength="20" autocomplete="off" aria-describedby="fb-sid-e"><div class="fe" id="fb-sid-e" data-fe="sid" hidden></div></div>
+            <div class="fld"><label for="fb-mail">Registered email</label><input id="fb-mail" type="email" placeholder="you@example.com" maxlength="254" autocomplete="email" aria-describedby="fb-mail-e"><div class="fe" id="fb-mail-e" data-fe="email" hidden></div></div>
+          </div>
+          <div class="fld"><div class="lab" id="fb-rl">1. How would you rate the event overall?</div><div class="stars" id="fb-stars" role="radiogroup" aria-labelledby="fb-rl" aria-required="true" aria-describedby="fb-rate-e"></div><div class="fe" id="fb-rate-e" data-fe="rating" hidden></div></div>
+          <fieldset class="fld" aria-describedby="fb-use-e fb-use-h">
+            <legend id="fb-ul">2. How useful was the event to you?</legend>
+            <div class="use" id="fb-use">
+              {% for i in "12345" %}<label><input type="radio" name="fb-use" value="{{ i }}" aria-label="{{ i }} out of 5"{% if forloop.first %} required aria-required="true"{% endif %}><span aria-hidden="true">{{ i }}</span></label>{% endfor %}
+            </div>
+            <div class="use-ends" id="fb-use-h"><span>Not useful</span><span>Very useful</span></div>
+            <div class="fe" id="fb-use-e" data-fe="usefulness" hidden></div>
+          </fieldset>
+          <div class="fld"><label for="fb-text">3. What is one thing we should keep or improve for the next event?</label><textarea id="fb-text" maxlength="600" aria-describedby="fb-cnt fb-text-e"></textarea><div class="cnt" id="fb-cnt">0 / 600</div><div class="fe" id="fb-text-e" data-fe="comment" hidden></div></div>
+          <button class="btn btn-red" type="submit" style="margin-top:20px;width:100%">Send feedback</button>
+        </form>
+      </div>
+      <div style="flex:1 1 320px;--d:120" data-reveal>
+        <div class="panel"><h3 class="sub">Where your feedback goes</h3><p style="color:var(--muted);margin:10px 0 0">Your feedback goes straight to the organisers. It is private: it is never shown on this site, so you can be honest. Specific comments about what worked and what to change help most.</p></div>
+        <p class="note">We check your Student ID/ARN number and email against the attendance record. Each person can send feedback once per event.</p>
+      </div>
+    </div>
+  </div>
+</section>

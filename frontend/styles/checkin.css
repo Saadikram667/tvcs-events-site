@@ -1,0 +1,16 @@
+/* Check-in page only (frontend/ts/checkin.ts). Uses the site variables; main.css is untouched. */
+.ci-wrap{max-width:720px;margin:0 auto;padding:max(16px,env(safe-area-inset-top,0px)) 16px 48px}
+.ci-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:8px 0 20px}
+.ci-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,28px);margin-top:16px}
+.ci-video{position:relative;border-radius:14px;overflow:hidden;background:var(--bg);border:1px solid var(--line);aspect-ratio:4/3;margin-top:14px}
+.ci-video video{width:100%;height:100%;object-fit:cover;display:block}
+.ci-result{margin-top:16px;padding:16px 18px;border-radius:14px;background:var(--surface2);border:1px solid var(--line)}
+.ci-result.good{border-color:rgba(var(--accr),.7)}
+.ci-result.warn{border-color:var(--amber)}
+.ci-result.bad{border-color:var(--err)}
+.ci-result h2{margin:0 0 4px;font-size:clamp(20px,5vw,26px)}
+.ci-result p{margin:4px 0 0}
+.ci-count{font:600 clamp(28px,8vw,40px) var(--display)}
+.ci-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.ci-row .fld{flex:1 1 220px;margin-top:0}
+.ci-row .btn{flex:none;min-height:44px}

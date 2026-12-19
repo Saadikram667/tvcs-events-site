@@ -1,0 +1,15 @@
+{% load static site_contacts %}
+<!-- PRIVACY -->
+<section id="privacy" data-rail="Privacy" data-view="privacy">
+  <div class="wrap">
+    <div data-reveal><div class="eyebrow">Privacy</div><h2>How we use your details</h2><p class="lead" style="margin-top:16px;max-width:640px">We only ask for what the events need. Here is what we collect, why, and who can see it. Last updated {{ T.privacy_updated }}.</p></div>
+    <div class="privgrid">
+      <div class="panel" data-reveal><h3 style="font-size:16px">What we collect</h3><p>Full name, father's name, email, Student ID/ARN number, department and semester. Optional: accessibility needs. Later: your check-in time, feedback and certificate.</p></div>
+      <div class="panel" data-reveal style="--d:100"><h3 style="font-size:16px">Why we need it</h3><p>Email sends your ticket and reminders. Student ID/ARN number keeps it to one registration per student. Name appears on your certificate. Father's name: {{ T.reason_father }}. Department and semester: {{ T.reason_dept }}.</p></div>
+      <div class="panel" data-reveal style="--d:200"><h3 style="font-size:16px">Who can see it</h3><p>Only organisers of the event. Accessibility needs are seen only by the organisers who plan access. Your feedback is private: it is never published on this site. Anyone with a certificate ID can check that it is valid; they see only your first name and the initial of your last name.</p></div>
+      <div class="panel" data-reveal><h3 style="font-size:16px">Photos and video</h3><p>Photos and videos from our events may be shown on this website. You can ask us to remove any photo or video of you at any time.</p></div>
+      <div class="panel" data-reveal style="--d:100"><h3 style="font-size:16px">How long we keep it</h3><p>{{ T.privacy_retention }}. Then it is deleted. Certificate IDs stay so a certificate can still be verified.</p></div>
+      <div class="panel" data-reveal style="--d:200"><h3 style="font-size:16px">Your choices</h3><p>{% site_contacts as C %}{% if C.email %}Ask us at <a href="{{ C.email.href }}">{{ C.email.label }}</a>{% else %}Ask the organisers{% endif %} to see, correct or delete your details. Your details are stored on our server, not in your browser. We only keep a theme preference (light or dark) in your browser.</p></div>
+    </div>
+  </div>
+</section>

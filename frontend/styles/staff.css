@@ -1,0 +1,11 @@
+/* Staff sign-in pages only. Reuses .panel .fld .btn .err .ok from main.css. */
+.staff-page{padding:clamp(40px,8vw,96px) 0}
+.staff-card{max-width:460px;margin:0 auto}
+.staff-card h1{font-size:clamp(26px,3vw,36px);margin-top:12px}
+.staff-card .btn{width:100%;margin-top:22px}
+.staff-card form+form{margin-top:10px}
+.staff-qr{display:block;margin:18px auto;width:220px;max-width:100%;border-radius:12px;background:#fff;padding:10px}
+.staff-secret{font:500 15px var(--mono,monospace);word-break:break-all;letter-spacing:.06em;user-select:all}
+.staff-codes{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:8px;font:500 15px var(--mono,monospace)}
+.staff-codes li{background:var(--surface2);border-radius:10px;padding:8px 12px;text-align:center;user-select:all}
+.staff-links{margin-top:18px;display:flex;flex-direction:column;gap:6px;font-size:14px}

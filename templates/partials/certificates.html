@@ -1,0 +1,42 @@
+{% load static %}
+<!-- CERTIFICATES -->
+<section id="certificates" data-rail="Certificates" data-view="certificates">
+  <div class="wrap">
+    <div data-reveal><div class="eyebrow">Certificates</div><h2>Get and verify certificates</h2></div>
+    <div class="two" style="margin-top:44px">
+      <div class="panel" style="flex:1 1 440px" data-reveal>
+        <h3 class="sub">Your certificate</h3>
+        <p class="hint" style="font-size:14px;margin-top:8px">You need to have registered and been checked in at the event. If the event collects <a href="#feedback">feedback</a>, send it first. Enter the details you registered with and your certificate appears here to download as a PNG or JPG.</p>
+        <div id="ce-err" class="err" role="alert" tabindex="-1" hidden></div>
+        <form id="ce-form" novalidate>
+          <div class="fld"><label for="ce-ev">Event</label><select id="ce-ev"></select></div>
+          <div class="fld"><label for="ce-sid">Student ID/ARN number</label><input id="ce-sid" placeholder="CS-12345" maxlength="20" autocomplete="off"></div>
+          <div class="fld"><label for="ce-mail">Registered email</label><input id="ce-mail" type="email" placeholder="you@example.com" maxlength="254" autocomplete="email"></div>
+          <button class="btn btn-red" type="submit" style="margin-top:20px;width:100%">Show my certificate</button>
+        </form>
+      </div>
+      <div class="panel" style="flex:1 1 360px;--d:120" data-reveal>
+        <h3 class="sub">Verify a certificate</h3>
+        <p class="hint" style="font-size:14px;margin-top:8px">For employers and friends. Enter the ID printed on the certificate.</p>
+        <form id="vf-form" novalidate>
+          <div class="fld"><label for="vf-id">Certificate ID</label><input id="vf-id" placeholder="CERT-XXXX-XXXX-XXXX-XXXX" maxlength="40" autocomplete="off"></div>
+          <button class="btn btn-ghost" type="submit" style="margin-top:16px">Verify</button>
+        </form>
+        <div id="vf-res" role="status"></div>
+      </div>
+    </div>
+    <div id="ce-out" hidden>
+      <div class="flip" id="cflip" style="max-width:760px"><div class="flip-in">
+        <div class="face"><img id="ce-img" class="certimg" style="margin-top:0" alt="Your certificate of participation"></div>
+        <div class="face back panel" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px" aria-hidden="true">
+          <img id="ce-qr" width="180" height="180" style="width:180px;height:180px;border-radius:12px;background:#fff" alt="QR code that opens the verification page for this certificate">
+          <b id="ce-bid" style="font-family:var(--display)"></b>
+          <p class="hint" style="max-width:420px">Anyone can scan this code, or enter the ID in "Verify a certificate", to confirm it is real.</p>
+        </div>
+      </div></div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px"><button class="btn btn-red btn-sm" type="button" id="ce-flip" aria-pressed="false">Flip certificate</button><button class="btn btn-ghost btn-sm" type="button" id="ce-png">Download PNG</button><button class="btn btn-ghost btn-sm" type="button" id="ce-jpg">Download JPG</button></div>
+      <p class="note" id="ce-id"></p>
+      <p class="note">PNG keeps the sharpest text. JPG is smaller and easier to attach or print.</p>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,50 @@
+# secrets and local config
+.env
+.env.*
+!.env.example
+
+# python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+db.sqlite3
+
+# node and generated frontend output
+node_modules/
+static_build/
+frontend/dist/
+
+# collected static files
+staticfiles/
+
+# logs, temp, uploads
+*.log
+tmp/
+temp_uploads/
+media_uploads/
+
+# local tooling and deployment metadata
+.vercel/
+.playwright-mcp/
+.claude/
+.vscode/
+.idea/
+*.pid
+
+# test and key artefacts (SEC-16)
+test-results/
+playwright-report/
+*.pem
+*.key
+*.sqlite3
+
+.vercel
+.env*
+!.env.example
+
+# local development mail (file email backend: emailed sign-in codes land here, never in a console or log)
+.dev-mail/

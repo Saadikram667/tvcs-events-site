@@ -1,0 +1,6 @@
+{% extends "email/_layout.html" %}{% block title %}Staff sign-in code{% endblock %}{% block body %}
+<p style="margin:0 0 16px;">Someone entered the correct username and password for a staff account on the {{ society }} website. To finish signing in, type this code on the sign-in page:</p>
+<p style="margin:0 0 16px;font-size:32px;letter-spacing:8px;font-weight:bold;font-family:Consolas,Menlo,monospace;">{{ code }}</p>
+<p style="margin:0 0 16px;">The code works once and expires in {{ minutes }} minutes. Asking for a new code makes this one stop working.</p>
+<p style="margin:0;font-size:13px;color:#4a463e;">If this was not you, do not share the code and change the account password. Without this code nobody can finish signing in. (This is a staff sign-in message, not an event registration.)</p>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% load static %}
+<!-- REGISTRATION -->
+<section id="register" data-rail="Register" data-view="register">
+  <div class="wrap">
+    <div data-reveal><div class="eyebrow">Registration</div><h2>Register for an Event</h2></div>
+    <div class="two" style="margin-top:44px">
+      <div class="panel" style="flex:1 1 460px" data-reveal>
+        <div id="rg-form-wrap">
+          <h3 class="sub">Your details</h3>
+          <p class="hint" style="font-size:14px;margin-top:8px">All fields are required unless marked optional.</p>
+          <div id="rg-err" class="err" role="alert" tabindex="-1" hidden></div>
+          <form id="rg-form" novalidate>
+            <div class="fld"><label for="rg-ev">Event</label><select id="rg-ev" required></select>
+              <div class="seatbar" aria-hidden="true"><i id="rg-bar"></i></div><div class="hint" id="rg-seat">&nbsp;</div></div>
+            <div class="fld"><label for="rg-name">Full name <span class="opt">(as it should appear on your certificate)</span></label><input id="rg-name" autocomplete="name" maxlength="80" required></div>
+            <div class="fld"><label for="rg-father">Father's name</label><input id="rg-father" autocomplete="off" maxlength="80" required></div>
+            <div class="cols">
+              <div class="fld"><label for="rg-email">Email</label><input id="rg-email" type="email" autocomplete="email" maxlength="120" required></div>
+              <div class="fld"><label for="rg-sid">Student ID/ARN number</label><input id="rg-sid" placeholder="CS-12345" maxlength="20" autocapitalize="characters" autocomplete="off" required aria-describedby="rg-sidh"><div class="hint" id="rg-sidh">One registration per Student ID per event.</div></div>
+            </div>
+            <div class="cols">
+              <div class="fld"><label for="rg-dept">Department</label><select id="rg-dept" required><option value="">Select department</option><option>[DEPARTMENT 1]</option><option>[DEPARTMENT 2]</option><option>[DEPARTMENT 3]</option></select></div>
+              <div class="fld"><label for="rg-sem">Semester</label><input id="rg-sem" inputmode="numeric" maxlength="2" required></div>
+            </div>
+            <div class="fld"><label for="rg-acc">Accessibility needs <span class="opt">(optional)</span></label><input id="rg-acc" placeholder="Tell us how we can help" maxlength="200"></div>
+            <p class="hint" style="margin-top:14px">How we use your details: email sends your ticket and reminders. Student ID/ARN number checks eligibility and keeps it to one registration per student. Father's name: {{ T.reason_father }}. Department and semester: {{ T.reason_dept }}. Only organisers can see them. <a href="#privacy">Read the full privacy notice</a>.</p>
+            <label class="chk" for="rg-consent"><input id="rg-consent" type="checkbox" required>I agree that the society may use these details as described above and in the privacy notice.</label>
+            <button class="btn btn-red" type="submit" id="rg-submit" style="margin-top:22px;width:100%">Confirm registration</button>
+          </form>
+        </div>
+        <div id="rg-ok" hidden></div>
+      </div>
+      <div style="flex:1 1 320px;--d:120" data-reveal>
+        <div class="panel">
+          <h3 class="sub">Find my ticket</h3>
+          <p class="hint" style="font-size:14px;margin-top:8px">Lost your ticket? Enter the Student ID/ARN number and email you registered with. If they match, we email you a link that shows your ticket again.</p>
+          <form id="tk-form" novalidate>
+            <div class="fld"><label for="tk-sid">Student ID/ARN number</label><input id="tk-sid" placeholder="CS-12345"></div>
+            <div class="fld"><label for="tk-email">Email</label><input id="tk-email" type="email"></div>
+            <button class="btn btn-ghost" type="submit" style="margin-top:16px">Email me a link</button>
+          </form>
+          <div class="lookup" id="tk-res" role="status"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,18 @@
+{% load static vite %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+{# Theme is applied before first paint so there is no wrong-colour flash. Keep this inline and first. #}
+<script>(function(){var r=document.documentElement,t="dark";try{if(localStorage.getItem("tvcs_theme")==="light")t="light"}catch(e){}r.setAttribute("data-theme",t);r.style.colorScheme=t})()</script>
+<title>{% block title %}Tech Visionary Computer Science Society{% endblock %}</title>
+<meta name="description" content="Tech Visionary Computer Science Society events: sign up for a seat, check in with a QR ticket, give feedback and collect a certificate you can verify.">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="icon" href="{% static 'img/favicon.png' %}" type="image/png">
+{# Fonts (Geist, Geist Mono, Playfair Display italic) are self-hosted through @fontsource, imported in frontend/ts/main.ts #}
+{% block assets %}{% vite_assets 'ts/main.ts' %}{% endblock %}
+</head>
+<body data-page="home">
+{% block body %}{% endblock %}
+</body>
+</html>

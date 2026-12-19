@@ -1,0 +1,5 @@
+{% extends "email/_layout.html" %}{% block title %}Reminder{% endblock %}{% block body %}
+<p style="margin:0 0 16px;">Hi {{ name }},</p>
+<p style="margin:0 0 16px;">A reminder that your event is coming up.</p>
+{% include "email/_event.html" %}{% include "email/_ticket.html" %}
+{% endblock %}

@@ -1,0 +1,123 @@
+{% load static %}
+<section id="society" data-rail="Society" data-view="society">
+  <div class="wrap">
+    <!-- 1. SOCIETY NAME -->
+    <div class="sochero" data-reveal>
+      <img class="soclogo" id="soc-logo" alt="Tech Visionary Computer Science Society logo" width="150" height="150">
+      <div>
+        <div class="eyebrow">Our society</div>
+        <h1 class="socname">Tech Visionary<br>Computer Science Society</h1>
+        <p class="lead" style="margin-top:18px;max-width:640px">{{ T.society_lead }}</p>
+      </div>
+    </div>
+
+    <!-- 2. OUR MISSION AND PURPOSE -->
+    <div class="socsec" id="soc-mission">
+      <div data-reveal><div class="eyebrow">Our mission and purpose</div><h2>Why we exist</h2><p class="lead" style="margin-top:16px;max-width:720px">{{ T.why_text }}</p></div>
+      <div class="three">
+        <div class="panel" data-reveal><h3>Our mission</h3><p>{{ T.mission_text }}</p></div>
+        <div class="panel" data-reveal style="--d:100"><h3>Main goals</h3><ul><li>{{ T.goal_1 }}</li><li>{{ T.goal_2 }}</li><li>{{ T.goal_3 }}</li></ul></div>
+        <div class="panel" data-reveal style="--d:200"><h3>What we offer students</h3><ul><li>{{ T.offer_1 }}</li><li>{{ T.offer_2 }}</li><li>{{ T.offer_3 }}</li></ul></div>
+      </div>
+    </div>
+
+    <!-- 3. OUR STORY AND FUTURE PLANS -->
+    <div class="socsec" id="soc-story">
+      <div data-reveal><div class="eyebrow">Our story and future plans</div><h2>Where we have been, where we are going</h2></div>
+      <div class="hist">
+        <div class="it"><div class="yr">{{ T.hist_1_year }}</div><div><h3>{{ T.hist_1_title }}</h3><p>{{ T.hist_1_text }}</p></div></div>
+        <div class="it"><div class="yr">{{ T.hist_2_year }}</div><div><h3>{{ T.hist_2_title }}</h3><p>{{ T.hist_2_text }}</p></div></div>
+        <div class="it"><div class="yr">{{ T.hist_3_year }}</div><div><h3>{{ T.hist_3_title }}</h3><p>{{ T.hist_3_text }}</p></div></div>
+        <div class="it"><div class="yr">{{ T.hist_4_year }}</div><div><h3>{{ T.hist_4_title }}</h3><p>{{ T.hist_4_text }}</p></div></div>
+      </div>
+      <div class="panel" style="margin-top:28px" data-reveal>
+        <h3 style="font-size:15px">Future plans</h3>
+        <ul style="margin:12px 0 0;padding-left:18px;color:var(--muted)"><li>{{ T.plan_1 }}</li><li>{{ T.plan_2 }}</li><li>{{ T.plan_3 }}</li></ul>
+      </div>
+    </div>
+
+    <!-- 4. OUR TEAM, in four groups: Chairperson, Elective, Selected, Volunteers. The cards come from Admin > Team
+         (partials/team_card.html). A group nobody has been added to shows the [placeholder] cards below. -->
+    <div class="socsec" id="soc-team"{% if team_campus %} data-campus style="--campus:url('{{ team_campus }}')"{% endif %}>
+      <div data-reveal><div class="eyebrow">Our team</div><h2>The people behind every event</h2></div>
+      <div class="tgroup" id="soc-chair">
+        <h3 data-reveal>Chairperson</h3>
+        <p data-reveal>{{ T.team_chair_intro }}</p>
+        <div class="team">
+        {% for m in team.chair %}{% include "partials/team_card.html" %}{% empty %}
+        <article class="tc" data-reveal style="--d:0"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[POST, e.g. Chairperson]</span><p>[Short description: what this person does and is responsible for, before, during and after events.]</p></article>
+        {% endfor %}
+        </div>
+      </div>
+      <div class="tgroup" id="soc-elective">
+        <h3 data-reveal>Elective members <small>{% if team.elective %}{{ team.elective|length }} member{{ team.elective|length|pluralize }}{% else %}[NUMBER] members{% endif %}</small></h3>
+        <p data-reveal>{{ T.team_elective_intro }}</p>
+        <div class="team">
+        {% for m in team.elective %}{% include "partials/team_card.html" %}{% empty %}
+        <article class="tc" data-reveal style="--d:0"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[ROLE, e.g. Design]</span><p>[Short description: what this member works on.]</p></article>
+        <article class="tc" data-reveal style="--d:100"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[ROLE]</span><p>[Short description: what this member works on.]</p></article>
+        <article class="tc" data-reveal style="--d:200"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[ROLE]</span><p>[Short description: what this member works on.]</p></article>
+        {% endfor %}
+        </div>
+      </div>
+      <div class="tgroup" id="soc-selected">
+        <h3 data-reveal>Selected members <small>{% if team.selected %}{{ team.selected|length }} member{{ team.selected|length|pluralize }}{% else %}[NUMBER] members{% endif %}</small></h3>
+        <p data-reveal>{{ T.team_selected_intro }}</p>
+        <div class="team">
+        {% for m in team.selected %}{% include "partials/team_card.html" %}{% empty %}
+        <article class="tc" data-reveal style="--d:0"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[POST, e.g. Secretary]</span><p>[Short description: what this person does and is responsible for.]</p></article>
+        <article class="tc" data-reveal style="--d:100"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[POST]</span><p>[Short description: what this person does and is responsible for.]</p></article>
+        <article class="tc" data-reveal style="--d:200"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[POST]</span><p>[Short description: what this person does and is responsible for.]</p></article>
+        <article class="tc" data-reveal style="--d:300"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[POST]</span><p>[Short description: what this person does and is responsible for.]</p></article>
+        <article class="tc" data-reveal style="--d:0"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[POST]</span><p>[Short description: what this person does and is responsible for.]</p></article>
+        {% endfor %}
+        </div>
+      </div>
+      <div class="tgroup" id="soc-volunteers">
+        <h3 data-reveal>Volunteers <small>{% if team.volunteer %}{{ team.volunteer|length }} volunteer{{ team.volunteer|length|pluralize }}{% else %}[NUMBER] volunteers{% endif %}</small></h3>
+        <p data-reveal>{{ T.team_volunteer_intro }}</p>
+        <div class="team">
+        {% for m in team.volunteer %}{% include "partials/team_card.html" %}{% empty %}
+        <article class="tc" data-reveal style="--d:0"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[AREA, e.g. Registration desk]</span><p>[Short description: how this volunteer helps.]</p></article>
+        <article class="tc" data-reveal style="--d:100"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[AREA]</span><p>[Short description: how this volunteer helps.]</p></article>
+        <article class="tc" data-reveal style="--d:200"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[AREA]</span><p>[Short description: how this volunteer helps.]</p></article>
+        <article class="tc" data-reveal style="--d:300"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[AREA]</span><p>[Short description: how this volunteer helps.]</p></article>
+        {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. CONTACT THE SOCIETY HEAD -->
+    <div class="socsec" id="soc-contact">
+      <div class="panel" data-reveal>
+        <div class="eyebrow">Contact the society head</div>
+        <h2 style="margin-top:12px;font-size:clamp(22px,2.6vw,32px)">Get in touch</h2>
+        <p style="color:var(--muted);max-width:620px">{{ T.contact_blurb }}</p>
+        <dl class="chead">
+          <div><dt>Name</dt><dd>{{ T.head_name }}</dd></div>
+          <div><dt>Role</dt><dd>{{ T.head_role }}</dd></div>
+          <div><dt>Email</dt><dd>{{ T.contact_email }}</dd></div>
+          <div><dt>Phone</dt><dd>{{ T.contact_phone }}</dd></div>
+          <div><dt>Social</dt><dd>{{ T.contact_instagram }} · {{ T.contact_linkedin }}</dd></div>
+          <div><dt>Find us</dt><dd>{{ T.contact_place }}</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <!-- 6. QUESTIONS AND ANSWERS -->
+    <div class="socsec" id="soc-faq">
+      <div data-reveal><div class="eyebrow">Questions and answers</div><h2>Questions students ask</h2></div>
+      <div style="margin-top:32px;max-width:860px;border-top:1px solid var(--line)">
+        <details class="faq" open><summary>What is the society and who runs it?</summary><p>{{ T.faq_who }}</p></details>
+        <details class="faq"><summary>Who can take part?</summary><p>{{ T.faq_eligible }}</p></details>
+        <details class="faq"><summary>Is there a membership, and how do I join?</summary><p>{{ T.faq_membership }}</p></details>
+        <details class="faq"><summary>How do I register for an event?</summary><p>Open the Events section on the home page, pick an event and choose Register once registration is open. Each Student ID/ARN number can register once per event, and your ticket appears on screen.</p></details>
+        <details class="faq"><summary>What if an event is full?</summary><p>You can join the waitlist. If a seat opens up, people on the waitlist move up in the order they joined.</p></details>
+        <details class="faq"><summary>How do I get my certificate?</summary><p>Check in at the event, and send your feedback if the event asks for it. Then open the Certificates page, enter your Student ID/ARN number and the email you registered with, and download your certificate as a PNG or JPG. Anyone can verify a certificate with its ID.</p></details>
+        <details class="faq"><summary>Do events cost anything?</summary><p>{{ T.faq_cost }}</p></details>
+        <details class="faq"><summary>How can I volunteer or join the team?</summary><p>{{ T.faq_volunteer }}</p></details>
+        <details class="faq"><summary>How are my details used?</summary><p>Only organisers see them, and only to run events. Read the <a href="#privacy">privacy notice</a> for what we collect and how long we keep it.</p></details>
+      </div>
+    </div>
+  </div>
+</section>

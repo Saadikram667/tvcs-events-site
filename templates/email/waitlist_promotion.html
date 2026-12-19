@@ -1,0 +1,5 @@
+{% extends "email/_layout.html" %}{% block title %}A seat opened up{% endblock %}{% block body %}
+<p style="margin:0 0 16px;">Hi {{ name }},</p>
+<p style="margin:0 0 16px;">Good news: a seat opened up and you are now <b>confirmed</b>. Here is your ticket.</p>
+{% include "email/_event.html" %}{% include "email/_ticket.html" %}
+{% endblock %}

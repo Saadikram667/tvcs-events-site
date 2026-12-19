@@ -1,0 +1,37 @@
+/* past: styles for this area only. Add rules here, not in main.css. */
+
+/* ---- event covers: card, Latest recap and detail banner. The themed art stays underneath as the fallback. ---- */
+.cov{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.pe .art{display:block;width:100%;height:auto;aspect-ratio:16/10}
+.art .play{z-index:2}
+/* a soft scrim on the image only, so the Watch recap chip stays readable on any photo (the .art box is dark in both themes) */
+.art.hascov::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(10,10,11,.62),rgba(10,10,11,0) 55%)}
+@media (max-width:700px){.feat .art.hascov{height:auto;aspect-ratio:16/10}}
+
+/* detail banner: the cover fills the whole header (focal point from the admin). The photo stays bright on top and right; a bottom-left
+   gradient and a soft text shadow keep the title, date and venue readable. The big outline day number is dropped over a photo. */
+.evhero.hascov{min-height:clamp(320px,44vw,520px);display:flex;flex-direction:column;justify-content:flex-end}
+.evhero .cov{z-index:-2}
+.evhero.hascov::before{background:linear-gradient(0deg,rgba(8,10,14,.86) 0%,rgba(8,10,14,.55) 34%,rgba(8,10,14,.12) 66%,rgba(8,10,14,0) 100%),linear-gradient(90deg,rgba(8,10,14,.45),rgba(8,10,14,0) 60%)}
+.evhero.hascov .evday{display:none}
+.evhero.hascov h1,.evhero.hascov .evmeta{text-shadow:0 2px 18px rgba(0,0,0,.65)}
+.evhero.hascov .evmeta{color:rgba(255,255,255,.92)}
+
+/* ---- a cover picture that links to a video hosted elsewhere: 16:9 so the picture is not cropped, with a play badge ---- */
+.mm a.mmb.mml{position:relative;display:block;cursor:pointer;text-decoration:none}
+.mm .mml .mmm{aspect-ratio:16/9}
+.mm .mmplay{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.35);transition:border-color .2s var(--ease),transform .2s var(--ease)}
+.mm .mmplay::after{content:"";position:absolute;left:25px;top:19px;border-style:solid;border-width:13px 0 13px 21px;border-color:transparent transparent transparent #fff}
+.mm .mml:hover .mmplay,.mm .mml:focus-visible .mmplay{border-color:var(--btn-hover);transform:scale(1.06)}
+.mm .mml:focus-visible{outline:2px solid var(--amber);outline-offset:-3px}
+/* ---- videos: the player sits whole (contain) over a blurred copy of the same footage, so there are no black bars and no stretching ---- */
+.mm .mmv{position:relative;aspect-ratio:4/3;overflow:hidden;background:#0a0a0b}/* keep 4/3 in sync with BOX in pages/memories.ts */
+.mm .mmv video{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border:0;padding:0}
+.mm .mmv video.mmbg{object-fit:cover;filter:blur(24px) saturate(1.2);transform:scale(1.15);pointer-events:none;background:none}
+.mm .mmv video.mmm{object-fit:contain;background:transparent}
+/* shape within 3% of the box: plain cover, nothing to fill */
+.mm .mmv.fit video.mmbg{display:none}
+.mm .mmv.fit video.mmm{object-fit:cover}
+/* native full screen shows the whole video on black (the browser fullscreens the player itself) */
+.mm .mmv video.mmm:fullscreen{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.mm .mmv video.mmm:-webkit-full-screen{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000}

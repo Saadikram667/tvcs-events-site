@@ -1,0 +1,21 @@
+{% load static %}
+<section id="memories" data-rail="Team memories" data-view="memories">
+  <div class="wrap">
+    <div class="head">
+      <div data-reveal><div class="eyebrow">Team memories</div><h2>Team Memories</h2><p class="lead" style="margin-top:16px;max-width:640px">Team photos, behind-the-scenes moments, certificates and awards, and videos of what we get up to together.</p></div>
+      <div class="pills" id="mm-pills" role="group" aria-label="Filter team memories" data-reveal style="--d:120">
+        <button class="pill" type="button" data-mf="all" aria-pressed="true">All</button>
+        <button class="pill" type="button" data-mf="team" aria-pressed="false">Team</button>
+        <button class="pill" type="button" data-mf="bts" aria-pressed="false">Behind the scenes</button>
+        <button class="pill" type="button" data-mf="prep" aria-pressed="false">Certificates &amp; awards</button>
+        <button class="pill" type="button" data-mf="video" aria-pressed="false">Videos</button>
+      </div>
+    </div>
+    <div class="mmgrid" id="mm-grid"></div><p class="sr" id="mm-count" role="status"></p>
+    <div class="panel" id="mm-empty" style="margin-top:36px;text-align:center" hidden>
+      <h3 class="sub">No memories yet</h3>
+      <p style="color:var(--muted);margin:8px auto 0;max-width:520px">Check back soon for photos and videos from the team.</p>
+    </div>
+    {# Staff-only tools (button and note) are created here by pages/memories.ts once staff sign-in is confirmed. #}
+  </div>
+</section>

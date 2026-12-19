@@ -1,0 +1,11 @@
+{% extends "staff/base.html" %}
+{% block page_title %}Staff{% endblock %}
+{% block content %}
+<h1>Signed in as {{ request.user.get_username }}</h1>
+<p class="hint" style="font-size:14px">Role: {% for r in roles %}{{ r }}{% if not forloop.last %}, {% endif %}{% empty %}none assigned{% endfor %}{% if request.user.is_superuser %} (superuser){% endif %}</p>
+<div class="staff-links">
+  {% if has_admin %}<a href="/django-admin/">Django administration</a>{% endif %}
+  {% if backup_codes %}<a href="{% url 'staff:2fa-backup-codes' %}">New backup codes</a>{% endif %}
+</div>
+<form method="post" action="{% url 'staff:logout' %}">{% csrf_token %}<button class="btn btn-ghost" type="submit">Sign out</button></form>
+{% endblock %}

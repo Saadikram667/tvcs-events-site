@@ -1,0 +1,15 @@
+{% extends "staff/base.html" %}
+{% block page_title %}Set up two-step sign-in{% endblock %}
+{% block content %}
+<h1>Set up two-step sign-in</h1>
+<p class="hint" style="font-size:14px">1. Scan this QR code with an authenticator app (Google Authenticator, Microsoft Authenticator, Aegis, 1Password). 2. Type the 6-digit code it shows. Your account is not protected until you confirm.</p>
+<img class="staff-qr" src="{{ qr }}" alt="QR code for your authenticator app" width="220" height="220">
+<p class="hint">Cannot scan? Enter this key by hand (time-based, 6 digits):</p>
+<p class="staff-secret">{{ secret }}</p>
+<form method="post" action="{% url 'staff:2fa-setup' %}" novalidate>{% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% if error %}<div class="err" role="alert">{{ error }}</div>{% endif %}
+  <div class="fld"><label for="id_token">Code from the app</label><input id="id_token" name="token" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required autofocus></div>
+  <button class="btn btn-red" type="submit">Turn on two-step sign-in</button>
+</form>
+{% endblock %}

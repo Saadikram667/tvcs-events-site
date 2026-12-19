@@ -1,0 +1,31 @@
+/* home: styles for this area only. Add rules here, not in main.css. */
+
+/* Status chip for an event without online registration (main.css only styles open, soon, full and closed) */
+.st.off{background:rgba(var(--bgr),.78);color:var(--text);border:1px solid rgba(var(--ink),.18)}
+.st.off::before{background:rgba(var(--ink),.35)}
+
+/* Feature panels: with no media yet the branded fallback sits behind one centred text group (.pfg). */
+.three .pnl{display:flex;align-items:center;justify-content:center;min-height:clamp(300px,30vw,380px);overflow:hidden;isolation:isolate;text-align:center;text-decoration:none;color:var(--text)}
+.pnl .pbg{position:absolute;inset:0;z-index:0;border-radius:inherit;overflow:hidden;
+  background:
+    radial-gradient(110% 80% at 15% 0%,rgba(var(--accr),.22),transparent 62%),
+    repeating-linear-gradient(90deg,rgba(var(--accr),.08) 0 1px,transparent 1px 34px),
+    repeating-linear-gradient(0deg,rgba(var(--accr),.08) 0 1px,transparent 1px 34px),
+    linear-gradient(145deg,var(--surface2),var(--surface))}
+.pnl .pbg>img,.pnl .pbg>video{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;display:block}
+.pnl[data-media] .pbg::after{content:"";position:absolute;inset:0}
+.pnl .pfg{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:32ch;text-wrap:balance}
+.three a.pnl.panel h3{font-size:clamp(24px,2.6vw,30px);line-height:1.15;margin:0}
+.three .pnl p{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+.three .pnl .eyebrow{justify-content:center}
+.three .pnl .btn{margin-top:6px}
+/* real media: the picture sits whole on top (nothing written over faces) and the text group sits below it on the card surface.
+   The picture gets only a very light overlay; the text stays fully opaque in the theme colours. */
+.three .pnl[data-media]{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;min-height:0;padding:0}
+.three .pnl[data-media] .pbg{position:relative;inset:auto;flex:none;height:clamp(210px,18vw,260px);border-radius:0}
+.pnl[data-media] .pbg::after{background:linear-gradient(0deg,rgba(0,0,0,.28),rgba(0,0,0,.06) 55%,rgba(0,0,0,.1))}
+.three .pnl[data-media] .pfg{max-width:none;padding:22px 22px 26px}
+@media (prefers-reduced-motion:no-preference){.three a.pnl[data-media]:hover .pbg>img,.three a.pnl[data-media]:hover .pbg>video{transform:scale(1.03)}.pnl .pbg>img,.pnl .pbg>video{transition:transform .5s var(--ease)}}
+@media (max-width:640px){
+  .three .pnl{min-height:300px}
+}

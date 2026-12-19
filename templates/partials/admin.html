@@ -1,0 +1,18 @@
+<!-- ADMIN overlay: filled by frontend/ts/admin (initAdmin). Sign-in is the Django staff login (/admin/), there is no passcode. -->
+<div class="ov" id="adm" role="dialog" aria-modal="true" aria-labelledby="adm-t" data-tz="{{ SOCIETY_TIMEZONE }}" data-video-mb="{{ MEDIA_VIDEO_MAX_MIB }}" data-demo="{% if DEMO_MODE %}true{% else %}false{% endif %}" hidden>
+  <div class="ovbox">
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><h2 id="adm-t" style="margin:0;font-size:clamp(22px,2.6vw,32px)">Admin dashboard</h2><span class="tag" style="margin:0">Organisers only</span></div>
+      <button class="btn btn-ghost btn-sm" type="button" id="adm-close">Close</button>
+    </div>
+    <div id="adm-gate"></div>
+    <div id="adm-panel" class="adm-layout" hidden>
+      <div class="adm-side">
+        <!-- Below 900px: current section + menu button; at 900px and up the list below is the sidebar. -->
+        <button type="button" class="adm-menu" id="adm-menu" aria-expanded="false" aria-controls="adm-tablist"><span><span class="sr">Section: </span><span id="adm-cur">Overview</span></span><span aria-hidden="true" class="adm-caret">&#9662;</span></button>
+        <div class="adm-nav" role="tablist" aria-orientation="vertical" aria-label="Admin sections" id="adm-tablist"></div>
+      </div>
+      <div id="adm-view" role="tabpanel"></div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,19 @@
+{% load static site_contacts %}
+<footer class="foot" id="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a href="#home" class="foot-brand" aria-label="Tech Visionary Computer Science Society, home"><img id="ft-logo" alt="" width="40" height="40"><span>Tech Visionary<br>Computer Science Society</span></a>
+        <p>Events, tickets, feedback and certificates for the students of our society.</p>
+      </div>
+      <nav aria-label="Explore"><h2 class="foot-h">Explore</h2><ul><li><a href="#home">Home</a></li><li><a href="#events">Events</a></li><li><a href="#past-events">Past events</a></li><li><a href="#society">Our Team</a></li><li><a href="#memories">Team Memories</a></li></ul></nav>
+      <nav aria-label="Take part"><h2 class="foot-h">Take part</h2><ul><li><a href="#register">Register for an Event</a></li><li><a href="#feedback">Feedback</a></li><li><a href="#certificates">Certificates</a></li><li><a href="#privacy">Privacy</a></li></ul></nav>
+      {% site_contacts as C %}{% if C.email or C.instagram or C.linkedin or C.place %}<div><h2 class="foot-h">Contact</h2><ul>
+        {% if C.email %}<li><a href="{{ C.email.href }}">{{ C.email.label }}</a></li>{% endif %}
+        {% if C.place %}<li>{{ C.place.label }}</li>{% endif %}
+        {% if C.instagram %}<li><a href="{{ C.instagram.href }}" target="_blank" rel="noopener noreferrer">Instagram<span class="sr"> (opens in a new tab)</span></a></li>{% endif %}
+        {% if C.linkedin %}<li><a href="{{ C.linkedin.href }}" target="_blank" rel="noopener noreferrer">LinkedIn<span class="sr"> (opens in a new tab)</span></a></li>{% endif %}
+      </ul></div>{% endif %}
+    </div>
+  </div>
+</footer>

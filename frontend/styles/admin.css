@@ -1,0 +1,44 @@
+/* Additions for the admin overlay extras . Uses the site's own variables; main.css is untouched. */
+.ov progress{width:100%;height:8px;accent-color:var(--amber);vertical-align:middle}
+.ov .upl{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:6px 12px;align-items:center;margin-top:10px;font-size:13px}
+.ov .upl small{grid-column:1/-1;color:var(--muted)}
+.ov .rowline{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.ov textarea{width:100%;min-height:90px}
+.ov .er textarea{padding:10px 12px;font-size:14px}
+.ov .tw .btn{white-space:nowrap}
+
+/* ---- Admin shell: sidebar at >= 900px, "current section + menu" bar below ---- */
+#adm .ovbox{max-width:1280px}
+.adm-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:16px}
+.adm-layout[hidden]{display:none}
+.adm-side{position:sticky;top:0;z-index:5;background:var(--surface);padding:6px 0}
+.adm-menu{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid rgba(var(--ink),.28);background:var(--surface2);color:var(--text);font:600 15px var(--body);cursor:pointer;text-align:left}
+.adm-menu .adm-caret{transition:transform .2s}
+.adm-layout.menu-open .adm-caret{transform:rotate(180deg)}
+.adm-nav{display:none;flex-direction:column;gap:4px;margin-top:8px;max-height:60vh;overflow:auto}
+.adm-layout.menu-open .adm-nav{display:flex;animation:adm-drop .18s ease-out}
+@keyframes adm-drop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.adm-layout.menu-open .adm-nav{animation:none}.adm-menu .adm-caret{transition:none}}
+.adm-nav button{width:100%;min-height:44px;padding:10px 14px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--text);font:500 14px var(--body);text-align:left;cursor:pointer}
+.adm-nav button:hover{border-color:var(--amber)}
+.adm-nav button[aria-selected="true"]{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:600}
+@media (min-width:900px){
+  .adm-layout{grid-template-columns:230px minmax(0,1fr);gap:28px;align-items:start}
+  .adm-side{top:8px;padding:0}
+  .adm-menu{display:none}
+  .adm-nav{display:flex;margin-top:0;max-height:none;overflow:visible}
+}
+
+/* ---- Dashboard pieces ---- */
+.ov .adm-h{margin:26px 0 6px;font-size:18px}
+.ov .adm-badge{display:inline-flex;margin:0 6px 0 0;padding:2px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);color:var(--muted);font-size:12px;font-weight:600;line-height:1.5;vertical-align:middle}
+.ov .adm-badge.on{border-color:rgba(var(--accr),.6);color:var(--text)}
+.ov .adm-more{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.ov .adm-more>summary{cursor:pointer}
+.ov details.panel.adm-more{border-radius:14px;padding:12px 16px}
+.ov .er fieldset.adm-sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;min-width:0}
+.ov .er fieldset.adm-sw legend{padding:0 6px;font-size:12px;font-weight:600;color:var(--muted)}
+.ov .er .adm-sw label{display:flex;gap:8px;align-items:center;margin:0;font-size:14px;color:var(--text)}
+.ov .adm-sw input[type=checkbox]{width:auto;flex:none}
+.ov .adm-sw .hint{margin:4px 0 0 26px}
+.ov .adm-off{margin-top:14px;border-radius:14px;padding:14px 16px;border-color:rgba(var(--accr),.6)}

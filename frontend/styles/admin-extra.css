@@ -1,0 +1,64 @@
+/* Admin extras: media, team, ideas and site-settings tabs. Uses the site's own variables, so light and dark themes follow. */
+.ov [hidden]{display:none!important}
+.ax-card{margin-top:16px;padding:clamp(16px,2.4vw,24px);border-radius:20px}
+.ax-card h3{margin:0 0 4px;font-size:17px}
+.ax-tap{min-height:44px;min-width:44px}
+.ov .ax-card input[type=file]{font-size:13px;max-width:100%}
+.ov .ax-card select,.ov .ax-card input[type=text],.ov .ax-card input[type=url],.ov .ax-card input[type=email],.ov .ax-card input[type=number]{min-height:44px}
+.ax-status{margin:10px 0 0;font-size:13px;min-height:1.2em;color:var(--muted)}
+.ax-status.ax-ok{color:var(--live)}
+.ax-status.ax-err{color:var(--err)}
+.ax-cap{margin:12px 0 6px;font-size:12px;font-weight:600;color:var(--muted)}
+.ax-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;align-items:start}
+.ax-file{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:10px}
+.ax-file input{display:block;margin-top:4px}
+
+/* Frames: the real aspect ratios of each place a cover or panel is used */
+.ax-frame{position:relative;overflow:hidden;border-radius:12px;background:var(--surface2);border:1px solid var(--line);width:100%}
+.ax-frame.ax-r43{aspect-ratio:4/3}
+.ax-frame.ax-wide{aspect-ratio:16/9}
+.ax-frame.ax-r219{aspect-ratio:21/9}
+.ax-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ax-frames{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;align-items:end}
+.ax-frames figure{margin:0}
+.ax-frames figcaption{font-size:12px;color:var(--muted);margin-top:6px}
+
+/* Focal point picker */
+.ax-fp{position:relative;display:inline-block;max-width:100%;line-height:0;touch-action:none;cursor:crosshair;border-radius:10px;overflow:hidden;border:1px solid var(--line);user-select:none}
+.ax-fp img,.ax-fp video{display:block;max-width:100%;max-height:320px;pointer-events:none}
+.ax-fp:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.ax-cross{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.65),inset 0 0 0 2px rgba(0,0,0,.65);pointer-events:none}
+.ax-cross::before,.ax-cross::after{content:"";position:absolute;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+.ax-cross::before{left:50%;top:-6px;bottom:-6px;width:2px;margin-left:-1px}
+.ax-cross::after{top:50%;left:-6px;right:-6px;height:2px;margin-top:-1px}
+.ax-nums{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.ax-nums label{font-size:12px;font-weight:600;color:var(--muted)}
+.ax-nums input{display:block;width:120px;margin-top:4px}
+
+/* Fallback and campus preview */
+.ax-fallback{border:1px dashed var(--field);border-radius:12px;padding:6px 14px;background:linear-gradient(135deg,var(--surface2),var(--surface))}
+.ax-sample{position:relative;overflow:hidden;border-radius:14px;border:1px solid var(--line);max-width:280px;min-height:150px;background:var(--surface2)}
+.ax-faded{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.28;filter:saturate(.8)}
+.ax-sample-body{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 14px;text-align:center}
+.ax-sample-body small{color:var(--muted)}
+.ax-sample-av{width:56px;height:56px;border-radius:50%;background:var(--amber);opacity:.85}
+
+/* Team avatar preview */
+.ax-avprev{display:flex;gap:12px;align-items:center;margin-top:6px}
+.ax-avprev .ax-av{width:56px;height:56px;border-radius:50%;object-fit:cover;background:var(--surface2);border:1px solid var(--line);flex:none;display:grid;place-items:center;color:var(--muted);font-size:12px;overflow:hidden}
+.ax-avprev .ax-av img{width:100%;height:100%;object-fit:cover}
+
+/* Ideas */
+.ax-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.ax-chips button[aria-pressed=true]{border-color:var(--amber);color:var(--amber-lt);background:var(--surface2)}
+.ax-badge{display:inline-block;min-width:22px;padding:1px 7px;margin-left:6px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);font-size:12px;text-align:center}
+.ax-idea{padding:14px 16px;border-radius:14px;background:var(--surface2);margin-top:10px}
+.ax-idea h4{margin:0 0 4px;font-size:15px}
+.ax-idea p{margin:6px 0;font-size:14px;overflow-wrap:anywhere}
+.ax-idea .ax-meta{font-size:12px;color:var(--muted)}
+.ax-idea .rowline label{font-size:12px;font-weight:600;color:var(--muted);display:flex;gap:8px;align-items:center}
+
+/* Footer contacts */
+.ax-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin:8px 0 0;padding:0;list-style:none;font-size:14px}
+.ax-hidden-entry{color:var(--muted);font-style:italic}
+.ax-field-err{color:var(--err);font-size:12px;margin-top:4px;min-height:1em}

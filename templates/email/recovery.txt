@@ -1,0 +1,10 @@
+{% autoescape off %}Hi {{ name }},
+
+You asked for your ticket for {{ event.name }}. Open it here (the link works for {{ minutes }} minutes):
+
+{{ link }}
+
+If you did not ask for this, ignore this email. Nobody can see your ticket without the link.
+
+{{ society }}
+{% endautoescape %}
