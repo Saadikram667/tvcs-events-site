@@ -155,7 +155,7 @@ Measurements are recorded in `docs/verification/` with device, browser and netwo
 | Area | State |
 |---|---|
 | Foundation, prototype extraction, visual match (both themes, 1440 and 375 px) | done; `stage1-visual.md`, `integration.md` |
-| Events domain: seat allocation, waitlist and promotion, idempotency, Student ID normalisation, tickets, check-in, private feedback, certificates | done; 608 Python tests pass on an embedded PostgreSQL via `pgserver`, including 100 requests for 60 seats |
+| Events domain: seat allocation, waitlist and promotion, idempotency, Student ID normalisation, tickets, check-in, private feedback, certificates | done; 615 Python tests pass on an embedded PostgreSQL via `pgserver`, including 100 requests for 60 seats |
 | Staff sign-in, TOTP 2FA, one gate over the staff API, media API and `/django-admin/`, throttling, CSP | done; `security-fixes.md` |
 | Admin dashboard (ten sections, sidebar on desktop and a compact menu on mobile) and staff QR/manual check-in page | done; browser-checked locally |
 | Our Team page (Chairperson, Elective, Selected, Volunteers) edited from Admin > Team; Admin and Organiser roles can manage memories and the team | done; browser-checked on SQLite with no photo. The photo upload itself has only run against mocked storage (`docs/MEDIA.md`) |

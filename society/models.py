@@ -44,12 +44,26 @@ class MediaAsset(models.Model):
         return f"{self.kind}:{self.storage_path} ({self.status})"
 
 
-class TeamMember(models.Model):
-    """One card on the Our Team page. The page shows groups in GROUPS order, members by (position, id)."""
-    GROUPS = [("chair", "Chairperson"), ("elective", "Elective members"), ("selected", "Selected members"),
-              ("volunteer", "Volunteers")]
+class TeamGroup(models.Model):
+    """A heading on the Our Team page. The page lists groups by (position, id). The four original groups (BUILTIN) cannot be
+    deleted and take their line under the heading from Admin > Content; a group added in Admin > Team uses its own `intro`."""
+    BUILTIN = ("chair", "elective", "selected", "volunteer")
 
-    group = models.CharField(max_length=9, choices=GROUPS)
+    key = models.CharField(max_length=24, unique=True)
+    label = models.CharField(max_length=60)
+    intro = models.CharField(max_length=200, blank=True)
+    position = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["position", "id"]
+
+    def __str__(self):
+        return self.label
+
+
+class TeamMember(models.Model):
+    """One card on the Our Team page, inside one TeamGroup (by key). Members are shown by (position, id)."""
+    group = models.CharField(max_length=24)
     name = models.CharField(max_length=80)
     role = models.CharField(max_length=80, blank=True)  # the small tag under the name
     bio = models.CharField(max_length=300, blank=True)
@@ -64,7 +78,7 @@ class TeamMember(models.Model):
         permissions = [("manage_team", "Can add, edit and remove team members")]
 
     def __str__(self):
-        return f"{self.get_group_display()}: {self.name}"
+        return f"{self.group}: {self.name}"
 
 
 class SiteText(models.Model):

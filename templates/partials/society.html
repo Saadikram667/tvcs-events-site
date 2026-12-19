@@ -36,55 +36,38 @@
       </div>
     </div>
 
-    <!-- 4. OUR TEAM, in four groups: Chairperson, Elective, Selected, Volunteers. The cards come from Admin > Team
-         (partials/team_card.html). A group nobody has been added to shows the [placeholder] cards below. -->
+    <!-- 4. OUR TEAM. The groups (Chairperson, Elective, Selected, Volunteers and any added in Admin > Team) and their order
+         come from Admin > Team; the cards are partials/team_card.html. An original group nobody has been added to shows the
+         [placeholder] cards below; a group you added is left out until it has someone in it. -->
     <div class="socsec" id="soc-team"{% if team_campus %} data-campus style="--campus:url('{{ team_campus }}')"{% endif %}>
       <div data-reveal><div class="eyebrow">Our team</div><h2>The people behind every event</h2></div>
-      <div class="tgroup" id="soc-chair">
-        <h3 data-reveal>Chairperson</h3>
-        <p data-reveal>{{ T.team_chair_intro }}</p>
+      {% for g in team %}{% if g.members or g.builtin %}
+      <div class="tgroup" id="{{ g.anchor }}">
+        <h3 data-reveal>{{ g.label }}{% if g.key != 'chair' %} <small>{% if g.members %}{{ g.members|length }} {{ g.noun }}{{ g.members|length|pluralize }}{% else %}[NUMBER] {{ g.noun }}s{% endif %}</small>{% endif %}</h3>
+        {% if g.intro %}<p data-reveal>{{ g.intro }}</p>{% endif %}
         <div class="team">
-        {% for m in team.chair %}{% include "partials/team_card.html" %}{% empty %}
+        {% if g.members %}{% for m in g.members %}{% include "partials/team_card.html" %}{% endfor %}
+{% elif g.key == 'chair' %}
         <article class="tc" data-reveal style="--d:0"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[POST, e.g. Chairperson]</span><p>[Short description: what this person does and is responsible for, before, during and after events.]</p></article>
-        {% endfor %}
-        </div>
-      </div>
-      <div class="tgroup" id="soc-elective">
-        <h3 data-reveal>Elective members <small>{% if team.elective %}{{ team.elective|length }} member{{ team.elective|length|pluralize }}{% else %}[NUMBER] members{% endif %}</small></h3>
-        <p data-reveal>{{ T.team_elective_intro }}</p>
-        <div class="team">
-        {% for m in team.elective %}{% include "partials/team_card.html" %}{% empty %}
+{% elif g.key == 'elective' %}
         <article class="tc" data-reveal style="--d:0"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[ROLE, e.g. Design]</span><p>[Short description: what this member works on.]</p></article>
         <article class="tc" data-reveal style="--d:100"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[ROLE]</span><p>[Short description: what this member works on.]</p></article>
         <article class="tc" data-reveal style="--d:200"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[ROLE]</span><p>[Short description: what this member works on.]</p></article>
-        {% endfor %}
-        </div>
-      </div>
-      <div class="tgroup" id="soc-selected">
-        <h3 data-reveal>Selected members <small>{% if team.selected %}{{ team.selected|length }} member{{ team.selected|length|pluralize }}{% else %}[NUMBER] members{% endif %}</small></h3>
-        <p data-reveal>{{ T.team_selected_intro }}</p>
-        <div class="team">
-        {% for m in team.selected %}{% include "partials/team_card.html" %}{% empty %}
+{% elif g.key == 'selected' %}
         <article class="tc" data-reveal style="--d:0"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[POST, e.g. Secretary]</span><p>[Short description: what this person does and is responsible for.]</p></article>
         <article class="tc" data-reveal style="--d:100"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[POST]</span><p>[Short description: what this person does and is responsible for.]</p></article>
         <article class="tc" data-reveal style="--d:200"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[POST]</span><p>[Short description: what this person does and is responsible for.]</p></article>
         <article class="tc" data-reveal style="--d:300"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[POST]</span><p>[Short description: what this person does and is responsible for.]</p></article>
         <article class="tc" data-reveal style="--d:0"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[POST]</span><p>[Short description: what this person does and is responsible for.]</p></article>
-        {% endfor %}
-        </div>
-      </div>
-      <div class="tgroup" id="soc-volunteers">
-        <h3 data-reveal>Volunteers <small>{% if team.volunteer %}{{ team.volunteer|length }} volunteer{{ team.volunteer|length|pluralize }}{% else %}[NUMBER] volunteers{% endif %}</small></h3>
-        <p data-reveal>{{ T.team_volunteer_intro }}</p>
-        <div class="team">
-        {% for m in team.volunteer %}{% include "partials/team_card.html" %}{% empty %}
+{% elif g.key == 'volunteer' %}
         <article class="tc" data-reveal style="--d:0"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[AREA, e.g. Registration desk]</span><p>[Short description: how this volunteer helps.]</p></article>
         <article class="tc" data-reveal style="--d:100"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[AREA]</span><p>[Short description: how this volunteer helps.]</p></article>
         <article class="tc" data-reveal style="--d:200"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[AREA]</span><p>[Short description: how this volunteer helps.]</p></article>
         <article class="tc" data-reveal style="--d:300"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[AREA]</span><p>[Short description: how this volunteer helps.]</p></article>
-        {% endfor %}
+        {% endif %}
         </div>
       </div>
+      {% endif %}{% endfor %}
     </div>
 
     <!-- 5. CONTACT THE SOCIETY HEAD -->

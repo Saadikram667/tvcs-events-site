@@ -32,7 +32,8 @@ def test_every_template_lookup_is_a_registered_field():
         used |= set(re.findall(r"\{\{\s*T\.(\w+)", p.read_text(encoding="utf-8")))
     assert used and used <= set(FIELDS), sorted(used - set(FIELDS))
     # a registered field nobody displays would be an edit box that changes nothing (the department list is read by code)
-    assert set(FIELDS) - used == {"departments"}
+    # (the departments and the four team lines are read by code: society.views.team_groups builds the team_<group>_intro key)
+    assert set(FIELDS) - used == {"departments", "team_chair_intro", "team_elective_intro", "team_selected_intro", "team_volunteer_intro"}
 
 
 def test_keys_are_unique_and_fit_the_column():

@@ -235,3 +235,80 @@ def test_team_page_still_loads_if_the_team_table_cannot_be_read(client, db, monk
     monkeypatch.setattr(views.TeamMember.objects, "filter", boom)
     r = client.get("/")
     assert r.status_code == 200 and "[FULL NAME]" in r.content.decode()
+
+
+# ------------------------------------------------------------------ groups: add, rename, order, delete
+G = URL + "groups/"
+
+
+def test_the_four_original_groups_exist_in_order(team_staff, client):
+    gs = client.get(URL).json()["groups"]
+    assert [g["id"] for g in gs] == ["chair", "elective", "selected", "volunteer"]
+    assert all(g["builtin"] for g in gs) and [g["position"] for g in gs] == [0, 1, 2, 3]
+
+
+def test_add_a_group_it_goes_last_and_members_can_join_it(team_staff, client):
+    r = call(client, "post", G, {"label": "Alumni Advisors", "intro": "Past leaders who still help."})
+    assert r.status_code == 201
+    g = r.json()
+    assert g["id"] == "alumni-advisors" and g["builtin"] is False and g["position"] == 4
+    assert call(client, "post", URL, {"group": g["id"], "name": "Sara Noor"}).status_code == 201
+    assert client.get(URL).json()["groups"][-1]["count"] == 1
+    assert call(client, "post", G, {"label": "Alumni Advisors"}).json()["id"] == "alumni-advisors-2"  # keys stay unique
+
+
+def test_group_validation_and_unknown_group_rejected(team_staff, client):
+    assert call(client, "post", G, {"label": "  "}).status_code == 400
+    assert call(client, "post", G, {"label": "x" * 61}).status_code == 400
+    assert call(client, "post", G, {"label": 5}).status_code == 400
+    assert call(client, "post", URL, {"group": "nope", "name": "A"}).status_code == 400
+
+
+def test_reorder_groups_changes_the_public_page_order(team_staff, client):
+    new = call(client, "post", G, {"label": "Mentors"}).json()
+    make("chair", "Boss")
+    make(new["id"], "Mentor One")
+    ids = [g["pk"] for g in client.get(URL).json()["groups"]]
+    ids.insert(1, ids.pop())  # move Mentors up to second place
+    assert call(client, "post", G + "order/", {"ids": ids}).status_code == 200
+    assert [g["id"] for g in client.get(URL).json()["groups"]][:3] == ["chair", "mentors", "elective"]
+    html = client.get("/").content.decode()
+    assert html.index('id="soc-chair"') < html.index('id="soc-g-mentors"') < html.index('id="soc-elective"')
+    bad = [{"ids": ids[:-1]}, {"ids": ids + [ids[0]]}, {"ids": ["a"] * len(ids)}, {"ids": [True] * len(ids)}, {"ids": "x"}]
+    assert all(call(client, "post", G + "order/", b).status_code == 400 for b in bad)
+
+
+def test_rename_a_group_and_delete_rules(team_staff, client):
+    g = call(client, "post", G, {"label": "Mentors"}).json()
+    assert call(client, "patch", f"{G}{g['pk']}/", {"label": "Advisors", "intro": "Hi"}).json()["label"] == "Advisors"
+    make(g["id"], "Mentor One")
+    assert call(client, "delete", f"{G}{g['pk']}/").status_code == 409  # not empty
+    TeamMember.objects.all().delete()
+    assert call(client, "delete", f"{G}{g['pk']}/").status_code == 200
+    chair = client.get(URL).json()["groups"][0]
+    assert call(client, "delete", f"{G}{chair['pk']}/").status_code == 400  # an original group stays
+    assert call(client, "patch", f"{G}{chair['pk']}/", {"label": "Head"}).status_code == 200
+    assert call(client, "patch", f"{G}999999/", {"label": "x"}).status_code == 404
+
+
+def test_group_endpoints_need_the_team_permission(client, db):
+    u = User.objects.create_user("plain", password="x", is_staff=True)
+    client.force_login(u)
+    assert call(client, "post", G, {"label": "Mentors"}).status_code == 403
+    client.logout()
+    assert call(client, "post", G, {"label": "Mentors"}).status_code in (302, 401, 403)
+
+
+def test_public_page_shows_a_new_group_only_when_it_has_people(client, db):
+    from society.models import TeamGroup
+
+    g = TeamGroup.objects.create(key="mentors", label="Mentors <b>", intro="Guides & friends", position=9)
+    assert 'id="soc-g-mentors"' not in client.get("/").content.decode()  # empty: no placeholder cards for it
+    make("mentors", "Zed One")
+    html = client.get("/").content.decode()
+    sec = html[html.index('id="soc-g-mentors"'):]
+    assert "Mentors &lt;b&gt;" in sec and "1 member<" in sec and "Guides &amp; friends" in sec and "Zed One" in sec
+    pub = client.get("/api/v1/team/public/").json()["groups"]
+    assert pub[-1]["id"] == "mentors" and pub[-1]["members"][0]["name"] == "Zed One"
+    g.delete()
+    assert 'id="soc-g-mentors"' not in client.get("/").content.decode()

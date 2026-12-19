@@ -1,4 +1,4 @@
-/** Admin > Team: add, edit, hide and remove the cards on the Our Team page. Data: /api/v1/team/ (society.manage_team).
+/** Admin > Team: add, edit, hide and remove the cards on the Our Team page, and add, rename, reorder and delete its groups. Data: /api/v1/team/ (society.manage_team).
  *  A profile photo is uploaded straight to storage first (category `prof`), then attached by id when the card is saved. */
 import { api, ApiError } from '../../api/client';
 import { classifyFile, uploadFiles } from '../../media/upload';
@@ -12,7 +12,7 @@ interface Member {
   /** '' = none (initials), or one of the two illustrated fallbacks. An uploaded photo always wins. */
   avatar: '' | 'male' | 'female';
 }
-interface Group { id: string; label: string }
+interface Group { id: string; pk: number; label: string; intro: string; builtin: boolean; count: number }
 interface Listing { items: Member[]; groups: Group[] }
 
 const IMAGES = 'image/jpeg,image/png,image/webp,image/gif,image/avif';
@@ -139,6 +139,66 @@ function editor(m: Member, groups: Group[], done: () => void): HTMLElement {
     h('div', { style: 'grid-column:1/-1' }, h('div', { class: 'rowline', style: 'margin:0' }, save, isNew ? null : del), note, msg));
 }
 
+/** The headings of the Our Team page: add one, rename it, move it up or down, delete it once it is empty. */
+function groupManager(groups: Group[], reload: () => void): HTMLElement {
+  const msg = h('div');
+  const fail = (e: unknown): void => { clear(msg); msg.append(errBox(problem(e))); };
+  const move = (i: number, d: number): void => {
+    const ids = groups.map((g) => g.pk);
+    const [x] = ids.splice(i, 1);
+    ids.splice(i + d, 0, x as number);
+    api('POST', 'team/groups/order/', { ids }).then(() => { toast('Order saved. The Our Team page follows it now.'); reload(); }, fail);
+  };
+  const rows = groups.map((g, i) => {
+    const up = btn('Up'), down = btn('Down'), edit = btn('Edit');
+    up.disabled = i === 0;
+    down.disabled = i === groups.length - 1;
+    up.addEventListener('click', () => move(i, -1));
+    down.addEventListener('click', () => move(i, 1));
+    const holder = h('div');
+    edit.addEventListener('click', () => {
+      if (holder.firstChild) { clear(holder); return; }
+      const label = input({ type: 'text', value: g.label, maxlength: 60, autocomplete: 'off' });
+      const intro = h('textarea', { maxlength: 200, rows: 2 });
+      intro.value = g.intro;
+      const save = btn('Save', 'btn btn-red btn-sm');
+      save.addEventListener('click', () => {
+        const body: Record<string, unknown> = { label: label.value.trim() };
+        if (!g.builtin) body['intro'] = intro.value.trim();
+        api('PATCH', `team/groups/${g.pk}/`, body).then(() => { toast('Saved.'); reload(); }, fail);
+      });
+      const del = btn('Delete group');
+      del.addEventListener('click', () => {
+        if (!twoStep(del)) return;
+        api('DELETE', `team/groups/${g.pk}/`).then(() => { toast('Group deleted.'); reload(); }, fail);
+      });
+      holder.append(h('div', { class: 'er' },
+        h('div', {}, h('label', {}, 'Heading on the page', label)),
+        g.builtin ? h('small', { class: 'note', text: 'One of the four original groups: the line under its heading is edited in the Content tab, and it cannot be deleted.' })
+          : h('div', {}, h('label', {}, 'One line under the heading (optional)', intro)),
+        h('div', { class: 'rowline', style: 'margin:0' }, save, g.builtin ? null : del),
+        g.builtin || g.count === 0 ? null : h('small', { class: 'note', text: 'To delete this group, first move or remove its people.' })));
+    });
+    return h('div', {}, h('div', { class: 'mmrow' },
+      h('span', { class: 'mmcap' }, `${i + 1}. ${g.label}`, h('br'), h('small', { text: `${g.count} ${g.count === 1 ? 'person' : 'people'}${g.builtin ? '' : ' · added by you; hidden on the page until it has someone'}` })),
+      up, down, edit), holder);
+  });
+  const nl = input({ type: 'text', maxlength: 60, autocomplete: 'off', placeholder: 'e.g. Alumni advisors' });
+  const ni = input({ type: 'text', maxlength: 200, autocomplete: 'off', placeholder: 'One line under the heading (optional)' });
+  const create = btn('Add group', 'btn btn-red btn-sm');
+  create.addEventListener('click', () => {
+    if (!nl.value.trim()) { clear(msg); msg.append(errBox('Enter a name for the group.')); nl.focus(); return; }
+    api('POST', 'team/groups/', { label: nl.value.trim(), intro: ni.value.trim() }).then(() => { toast('Group added at the end. Move it where you want it, then add people to it.'); reload(); }, fail);
+  });
+  return h('details', { class: 'adm-more', style: 'margin-bottom:14px' },
+    h('summary', { text: 'Groups on the Our Team page: add, rename and change the order' }),
+    h('p', { class: 'note', text: 'Each group is a heading with its own cards, like Selected members. The page shows them top to bottom in this order. A group you add appears on the page once it has at least one person.' }),
+    ...rows,
+    h('div', { class: 'er', style: 'margin-top:12px' }, h('div', {}, h('label', {}, 'New group name', nl)), h('div', {}, h('label', {}, 'Line under the heading', ni)),
+      h('div', { style: 'grid-column:1/-1' }, create)),
+    msg);
+}
+
 function row(m: Member, groups: Group[], reload: () => void): HTMLElement {
   const holder = h('div');
   const edit = btn('Edit');
@@ -161,6 +221,7 @@ function row(m: Member, groups: Group[], reload: () => void): HTMLElement {
 
 export const team: TabModule = async (body, ctx, alive) => {
   const list = h('div');
+  const groupsHost = h('div');
   const addHost = h('div');
   const campus = h('div');
   let groups: Group[] = [];
@@ -192,6 +253,10 @@ export const team: TabModule = async (body, ctx, alive) => {
     groups = data.groups;
     clear(list);
     clear(addHost);
+    const wasOpen = groupsHost.querySelector('details')?.open ?? false;
+    clear(groupsHost);
+    groupsHost.append(groupManager(groups, () => void load()));
+    if (wasOpen) groupsHost.querySelector('details')?.setAttribute('open', '');
     for (const g of data.groups) {
       const rows = data.items.filter((m) => m.group === g.id);
       list.append(h('h3', { style: 'margin:22px 0 4px', text: `${g.label} (${rows.length})` }));
@@ -207,7 +272,7 @@ export const team: TabModule = async (body, ctx, alive) => {
     addHost.querySelector<HTMLElement>('input[type=text]')?.focus();
   });
   body.append(
-    h('p', { class: 'note', text: 'The Our Team page shows these groups in this order: Chairperson, Elective members, Selected members, Volunteers. A group with nobody in it keeps its placeholder cards.' }),
-    campus, add, addHost, list);
+    h('p', { class: 'note', text: 'The Our Team page shows the groups below in this order. An original group with nobody in it keeps its placeholder cards.' }),
+    campus, groupsHost, add, addHost, list);
   await Promise.all([loadCampus(), load()]);
 };
