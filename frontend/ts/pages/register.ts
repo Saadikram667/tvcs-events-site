@@ -46,7 +46,8 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
 async function drawTicket(r: Registration, qrSrc: string): Promise<HTMLCanvasElement> {
   try { await Promise.race([Promise.all([document.fonts.load('700 40px Geist'), document.fonts.load('500 20px Geist')]), new Promise((ok) => setTimeout(ok, 1200))]); } catch { /* Arial */ }
   const logoEl = document.querySelector<HTMLImageElement>('.brand img');
-  const [qr, logo] = await Promise.all([qrSrc ? loadImage(qrSrc) : Promise.resolve(null), logoEl ? loadImage(logoEl.src) : Promise.resolve(null)]);
+  const bgUrl = document.getElementById('rg-ok')?.dataset['ticketBg'] ?? '';
+  const [qr, logo, bg] = await Promise.all([qrSrc ? loadImage(qrSrc) : Promise.resolve(null), logoEl ? loadImage(logoEl.src) : Promise.resolve(null), bgUrl ? loadImage(bgUrl) : Promise.resolve(null)]);
   const W = 1400, H = 600, TEAR = 1000, F = 'Geist, Arial, sans-serif', wait = r.status === 'waitlisted';
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const x = cv.getContext('2d') as CanvasRenderingContext2D;
@@ -69,6 +70,11 @@ async function drawTicket(r: Registration, qrSrc: string): Promise<HTMLCanvasEle
   // body: dark card, soft gold glow, a faint circuit grid, gold frame
   rr(0, 0, W, H, 30); x.save(); x.clip();
   const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#18181c'); g.addColorStop(1, '#09090b'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  if (bg) { // the campus photo, covering the whole card, faded so the text stays crisp
+    const k = Math.max(W / bg.width, H / bg.height), bw = bg.width * k, bh = bg.height * k;
+    x.globalAlpha = .34; x.drawImage(bg, (W - bw) / 2, (H - bh) * .42, bw, bh); x.globalAlpha = 1;
+    const veil = x.createLinearGradient(0, 0, TEAR, 0); veil.addColorStop(0, 'rgba(10,10,12,.78)'); veil.addColorStop(1, 'rgba(10,10,12,.5)'); x.fillStyle = veil; x.fillRect(0, 0, W, H);
+  }
   const glow = x.createRadialGradient(260, -40, 0, 260, -40, 560); glow.addColorStop(0, 'rgba(216,174,72,.20)'); glow.addColorStop(1, 'rgba(216,174,72,0)'); x.fillStyle = glow; x.fillRect(0, 0, W, H);
   x.strokeStyle = 'rgba(216,174,72,.05)'; x.lineWidth = 1;
   for (let k = 40; k < W; k += 44) { x.beginPath(); x.moveTo(k, 0); x.lineTo(k, H); x.stroke(); }
