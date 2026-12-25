@@ -66,7 +66,7 @@ export function emailRequired(ev: { feedback_enabled: boolean; certificates_enab
   return ev.feedback_enabled || ev.certificates_enabled;
 }
 
-const STATE_LABEL: Record<string, string> = { open: 'Open', full: 'Full (waitlist)', soon: 'Opens soon', closed: 'Closed', off: 'No online registration' };
+const STATE_LABEL: Record<string, string> = { open: 'Open', full: 'Full (waitlist open)', sold: 'Full (waitlist full)', soon: 'Opens soon', closed: 'Closed', off: 'No online registration' };
 export const stateLabel = (state: string): string => STATE_LABEL[state] ?? state;
 
 interface Dated { starts_at: string }

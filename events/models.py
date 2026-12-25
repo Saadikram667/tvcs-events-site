@@ -16,6 +16,7 @@ class Event(models.Model):
     registration_opens_at = models.DateTimeField()
     registration_closes_at = models.DateTimeField()
     capacity = models.PositiveIntegerField()
+    waitlist_capacity = models.PositiveIntegerField(default=10, db_default=10)  # places on the waitlist once the seats are gone; 0: no waitlist
     theme = models.SmallIntegerField(default=-1)  # -1 automatic, 0..7 index into the prototype EVT list
     about = models.CharField(max_length=600, blank=True)
     video_url = models.URLField(max_length=500, blank=True, validators=[URLValidator(schemes=["http", "https"])])
@@ -43,6 +44,7 @@ class Event(models.Model):
                 name="event_opens_lt_closes_lte_starts",
             ),
             models.CheckConstraint(condition=Q(capacity__gte=1) & Q(capacity__lte=5000), name="event_capacity_range"),
+            models.CheckConstraint(condition=Q(waitlist_capacity__lte=5000), name="event_waitlist_capacity_range"),
             models.CheckConstraint(condition=Q(theme__gte=-1) & Q(theme__lte=7), name="event_theme_range"),
             models.CheckConstraint(condition=Q(cover_focus_x__lte=100) & Q(cover_focus_y__lte=100), name="event_cover_focus_range"),
         ]

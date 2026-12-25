@@ -405,14 +405,15 @@ def test_event_crud_timezone_and_validation(settings, staff_client):
     assert body(post(c, "/api/v1/staff/events/", {**data, "registration_closes_at": "2031-04-01T09:00"}))["error"]["code"] == "validation"
     assert post(c, "/api/v1/staff/events/", {**data, "capacity": 0}).status_code == 400
     assert post(c, "/api/v1/staff/events/", {**data, "theme": 9}).status_code == 400
+    assert post(c, "/api/v1/staff/events/", {**data, "waitlist_capacity": -1}).status_code == 400
     assert post(c, "/api/v1/staff/events/", {**data, "video_url": "javascript:alert(1)"}).status_code == 400
-    upd = post(c, f"/api/v1/staff/events/{ev['id']}/", {"capacity": 20, "about": "<b>hi</b>"}, method="patch")
-    assert upd.status_code == 200 and body(upd)["event"]["capacity"] == 20
+    upd = post(c, f"/api/v1/staff/events/{ev['id']}/", {"capacity": 20, "waitlist_capacity": 4, "about": "<b>hi</b>"}, method="patch")
+    assert upd.status_code == 200 and body(upd)["event"]["capacity"] == 20 and body(upd)["event"]["waitlist_capacity"] == 4
     assert AuditLog.objects.filter(action="event.update").exists() and AuditLog.objects.filter(action="event.create").exists()
     assert post(c, f"/api/v1/staff/events/{ev['id']}/", {}, method="patch").status_code == 200
 
 
-def test_staff_cancel_promotes_and_check_in_over_http(live_event, register, staff_client):
+def test_staff_cancel_promote_and_check_in_over_http(live_event, register, staff_client):
     regs = [register(live_event, i)[0] for i in range(1, 3)]
     live_event.capacity = 1
     live_event.save()
@@ -420,9 +421,13 @@ def test_staff_cancel_promotes_and_check_in_over_http(live_event, register, staf
     wl = register(live_event, 3)
     assert wl[0].status == "waitlisted"
     r = post(c, f"/api/v1/staff/registrations/{regs[0].pk}/cancel/")
-    assert body(r)["promoted"] == 0 and body(r)["registration"]["status"] == "cancelled"  # capacity 1, 1 still confirmed
+    assert body(r)["registration"]["status"] == "cancelled"
+    up = f"/api/v1/staff/registrations/{wl[0].pk}/promote/"
+    assert body(post(c, up))["error"]["code"] == "no_free_seat"  # capacity 1, 1 still confirmed
     post(c, f"/api/v1/staff/registrations/{regs[1].pk}/cancel/")
-    assert Registration.objects.get(pk=wl[0].pk).status == "confirmed"
+    assert Registration.objects.get(pk=wl[0].pk).status == "waitlisted"
+    assert post(staff_client("Check-in volunteer"), up).status_code == 403
+    assert body(post(c, up))["registration"]["status"] == "confirmed"
     ci = post(c, "/api/v1/staff/check-in/", {"event_id": live_event.pk, "student_id": "CS-10003"})
     assert ci.status_code == 200 and body(ci)["already_checked_in"] is False
     again = post(c, "/api/v1/staff/check-in/", {"ticket_token": wl[1], "event_id": live_event.pk})

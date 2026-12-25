@@ -32,7 +32,7 @@ def verify_redirect(request, public_id):
 def recover_redirect(request, token):
     """Valid link: hand the signed token to the shell in the fragment (never sent to a server or in Referer)."""
     try:
-        signing.loads(token, salt=svc.RECOVERY_SALT, max_age=svc.recovery_ttl())
+        svc.load_link(token)
     except signing.BadSignature:
         return _no_store(HttpResponseRedirect("/#recover=invalid"))
     return _no_store(HttpResponseRedirect(f"/#recover={quote(token, safe=':-_')}"))

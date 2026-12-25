@@ -57,16 +57,19 @@ export const registrations: TabModule = (body, ctx, alive) => {
   const rerender = (): void => { ctx.goto('rg'); };
 
   const search = input({ type: 'search', maxlength: 80, autocomplete: 'off', value: q, placeholder: 'Name or Student ID' });
+  const show = select({}, [['', 'Everyone'], ['confirmed', 'On the list'], ['waitlisted', 'Waitlist']], '');
   const searchForm = h('form', { class: 'rowline', novalidate: true, style: 'margin-top:14px' },
     h('div', { style: 'flex:1 1 220px' }, h('label', { class: 'hint', style: 'display:block;margin:0 0 4px' }, 'Search this event', search)),
+    h('div', {}, h('label', { class: 'hint', style: 'display:block;margin:0 0 4px' }, 'Show', show)),
     btn('Search', 'btn btn-ghost btn-sm', { type: 'submit' }));
+  show.addEventListener('change', () => { page = 1; void load(); });
   searchForm.addEventListener('submit', (e) => { e.preventDefault(); q = search.value.trim(); page = 1; void load(); });
 
   async function load(): Promise<void> {
     list.setAttribute('aria-busy', 'true');
     let data: Page<Reg>;
     try {
-      data = await api<Page<Reg>>('GET', `staff/events/${evId}/registrations/?page=${page}&page_size=25${q ? `&q=${encodeURIComponent(q)}` : ''}`);
+      data = await api<Page<Reg>>('GET', `staff/events/${evId}/registrations/?page=${page}&page_size=25${show.value ? `&status=${show.value}` : ''}${q ? `&q=${encodeURIComponent(q)}` : ''}`);
     } catch (e) {
       if (alive()) { clear(list); list.append(errBox(errText(e))); }
       return;
@@ -79,7 +82,7 @@ export const registrations: TabModule = (body, ctx, alive) => {
     const heads: (string | { sr: string })[] = ['Name', 'Student ID/ARN', 'Department · Sem'];
     if (showEmail) heads.push('Email');
     if (showNotes) heads.push('Notes');
-    heads.push('Checked in', 'Feedback', { sr: 'Remove' });
+    heads.push('Checked in', 'Feedback', { sr: 'Actions' });
     const rows = data.results.map((r) => {
       const box = input({ type: 'checkbox', 'aria-label': `Checked in: ${r.full_name}`, checked: !!r.checked_in_at, disabled: !!r.checked_in_at || r.status !== 'confirmed' || !ctx.can('check_in_registration') });
       if (r.checked_in_at) box.title = 'Check-in cannot be undone here.';
@@ -93,9 +96,17 @@ export const registrations: TabModule = (body, ctx, alive) => {
       const rm = btn('Remove', 'btn btn-ghost btn-sm');
       rm.addEventListener('click', () => {
         if (!twoStep(rm)) return;
-        api<{ promoted: number }>('POST', `staff/registrations/${r.id}/cancel/`).then(
-          (x) => { toast(x.promoted ? `${x.promoted} from the waitlist moved up.` : 'Registration removed.'); void load(); },
+        api('POST', `staff/registrations/${r.id}/cancel/`).then(
+          () => { toast('Registration removed.'); void load(); },
           (e: unknown) => toast(errText(e)),
+        );
+      });
+      const up = btn('Move to list', 'btn btn-red btn-sm', { 'aria-label': `Move to list: ${r.full_name}` });
+      up.addEventListener('click', () => {
+        up.disabled = true;
+        api('POST', `staff/registrations/${r.id}/promote/`).then(
+          () => { toast(`${r.full_name} has a seat now. We are emailing their ticket.`); void load(); },
+          (e: unknown) => { up.disabled = false; toast(errText(e)); },
         );
       });
       const tr = h('tr', {});
@@ -107,11 +118,11 @@ export const registrations: TabModule = (body, ctx, alive) => {
       );
       if (showEmail) tr.append(td(r.email || '-'));
       if (showNotes) tr.append(td(r.accessibility_needs ? `Access: ${r.accessibility_needs}` : '-'));
-      tr.append(td(box), td(r.feedback_sent ? 'Sent' : '-'), td(ctx.can('cancel_registration') && r.status !== 'cancelled' ? rm : null));
+      tr.append(td(box), td(r.feedback_sent ? 'Sent' : '-'), td(ctx.can('cancel_registration') && r.status === 'waitlisted' ? up : null, ' ', ctx.can('cancel_registration') && r.status !== 'cancelled' ? rm : null));
       return tr;
     });
     put(list,
-      h('p', { class: 'note', text: `${plural(data.total, 'registration')}. Waitlisted students cannot be checked in until a seat opens. Check-in cannot be undone here.` }),
+      h('p', { class: 'note', text: `${plural(data.total, 'registration')}. Waitlisted students have no seat until you press "Move to list", which needs a free seat. Check-in cannot be undone here.` }),
       table('Registrations for the selected event', heads, rows),
       data.pages > 1 ? pager(data.page, data.pages, (p) => { page = p; void load(); }) : null,
     );

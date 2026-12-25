@@ -26,6 +26,7 @@ urlpatterns = [
     path("staff/events/<int:pk>/registrations/export.csv", v.staff_export),
     path("staff/events/<int:pk>/certificates/bulk-issue/", v.staff_bulk_issue),
     path("staff/registrations/<int:pk>/cancel/", v.staff_cancel),
+    path("staff/registrations/<int:pk>/promote/", v.staff_promote),
     path("staff/check-in/", v.staff_check_in),
     path("staff/events/<int:pk>/attendance/", v.staff_attendance),
     path("staff/ideas/", v.staff_ideas),

@@ -155,40 +155,60 @@ def test_ticket_token_is_hashed_and_stable(mk_event, rd, base):
 # ------------------------------------------------------------------ waitlist
 
 
-def test_waitlist_fifo_promotion_on_cancel(mk_event, register, base):
+def test_staff_choose_who_leaves_the_waitlist(mk_event, register, base):
     ev = mk_event(capacity=2)
     regs = [register(ev, i)[0] for i in range(1, 6)]
     assert [r.status for r in regs] == ["confirmed", "confirmed", "waitlisted", "waitlisted", "waitlisted"]
     assert [r.join_order for r in regs] == [1, 2, 3, 4, 5]
+    with pytest.raises(s.ServiceError) as e:
+        s.promote_registration(regs[3].pk, now=base)
+    assert e.value.code == "no_free_seat"
     s.cancel_registration(regs[0].pk, now=base)
-    st = {r.join_order: r.status for r in Registration.objects.filter(event=ev)}
-    assert st == {1: "cancelled", 2: "confirmed", 3: "confirmed", 4: "waitlisted", 5: "waitlisted"}
-    mail = OutboxMessage.objects.get(kind="waitlist_promotion")
-    assert mail.to_email == regs[2].email and mail.status == "queued"
     s.cancel_registration(regs[0].pk, now=base)  # repeat cancel is a no-op
-    assert OutboxMessage.objects.filter(kind="waitlist_promotion").count() == 1
+    st = lambda: {r.join_order: r.status for r in Registration.objects.filter(event=ev)}
+    assert st() == {1: "cancelled", 2: "confirmed", 3: "waitlisted", 4: "waitlisted", 5: "waitlisted"}  # nobody moves up alone
+    assert not OutboxMessage.objects.filter(kind="waitlist_promotion").exists()
+    assert register(ev, 6)[0].status == "waitlisted"  # the freed seat is staff's to give, not the next visitor's
+    s.promote_registration(regs[3].pk, now=base)  # not the first in line: staff decide
+    assert st() == {1: "cancelled", 2: "confirmed", 3: "waitlisted", 4: "confirmed", 5: "waitlisted", 6: "waitlisted"}
+    mail = OutboxMessage.objects.get(kind="waitlist_promotion")
+    assert mail.to_email == regs[3].email and mail.status == "queued"
+    for pk in (regs[3].pk, regs[0].pk):  # already on the list, cancelled
+        with pytest.raises(s.ServiceError) as e:
+            s.promote_registration(pk, now=base)
+        assert e.value.code == "not_waitlisted"
 
 
-def test_cancelling_a_waitlisted_student_promotes_nobody(mk_event, register, base):
+@pytest.mark.parametrize("places", [0, 2])
+def test_registration_closes_when_the_waitlist_is_full(mk_event, register, rd, base, places):
+    ev = mk_event(capacity=1, waitlist_capacity=places)
+    regs = [register(ev, i)[0] for i in range(1, places + 2)]
+    assert [r.status for r in regs] == ["confirmed"] + ["waitlisted"] * places
+    assert s.event_state(ev, 1, ev.registration_opens_at, places) == "sold"
+    with pytest.raises(s.ServiceError) as e:
+        s.register(ev.pk, rd(9), now=base)
+    assert e.value.code == "event_full" and Registration.objects.count() == places + 1
+    s.update_event(ev.pk, {"waitlist_capacity": places + 1})
+    assert register(ev, 9)[0].status == "waitlisted"
+
+
+def test_seats_beyond_the_waitlist_are_open_to_everyone(mk_event, register):
     ev = mk_event(capacity=1)
-    register(ev, 1)
-    w = register(ev, 2)[0]
-    _, promoted = s.cancel_registration(w.pk, now=base)
-    assert promoted == 0 and Registration.objects.filter(status="confirmed").count() == 1
+    register(ev, 1), register(ev, 2)
+    s.update_event(ev.pk, {"capacity": 3})  # one new seat is held for the waiting student, one is open
+    assert register(ev, 3)[0].status == "confirmed" and register(ev, 4)[0].status == "waitlisted"
 
 
-def test_capacity_lowered_keeps_everyone_raised_promotes(mk_event, register):
+def test_capacity_lowered_keeps_everyone_raised_moves_nobody(mk_event, register):
     ev = mk_event(capacity=3)
     for i in range(1, 6):
         register(ev, i)
-    _, promoted = s.update_event(ev.pk, {"capacity": 1})
-    assert promoted == 0 and Registration.objects.filter(status="confirmed").count() == 3  # nobody removed
+    s.update_event(ev.pk, {"capacity": 1})
+    assert Registration.objects.filter(status="confirmed").count() == 3  # nobody removed
     ev.refresh_from_db()
     assert s.event_state(ev, 3, ev.registration_opens_at) == "full"
-    _, promoted = s.update_event(ev.pk, {"capacity": 4})
-    assert promoted == 1
-    assert Registration.objects.get(event=ev, join_order=4).status == "confirmed"
-    assert Registration.objects.get(event=ev, join_order=5).status == "waitlisted"
+    s.update_event(ev.pk, {"capacity": 4})
+    assert Registration.objects.filter(event=ev, status="waitlisted").count() == 2
 
 
 def test_event_update_validates_times(mk_event, base):
@@ -233,7 +253,8 @@ def test_check_in_refuses_waitlisted_cancelled_unknown(mk_event, register, make_
     with pytest.raises(s.ServiceError) as e:
         s.check_in(token="TKT-AAAA", now=now)
     assert e.value.code == "ticket_not_found"
-    s.cancel_registration(Registration.objects.get(event=ev, join_order=1).pk, now=now)  # promotes the waitlisted one
+    s.cancel_registration(Registration.objects.get(event=ev, join_order=1).pk, now=now)
+    s.promote_registration(w.pk, now=now)
     assert s.check_in(token=wtoken, now=now)[0].status == "confirmed"
 
 

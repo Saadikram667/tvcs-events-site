@@ -12,6 +12,16 @@
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 
 /* ---- the registration ticket: details on the left, the QR on a white tile on the right, a dashed tear line between ---- */
+.tk-wrap{container-type:inline-size;margin-top:20px}
+.tk-wrap .tk{margin-top:0}
+.tk-art{display:none}
+.tk-art img{display:block;width:100%;height:auto;border-radius:22px}
+/* the picture always shows once drawn; its details are not repeated, only a big QR is kept under it on narrow screens (the picture's own QR gets small there) */
+.tk-art:not(:empty){display:block}
+.tk-art:not(:empty)+.tk{margin-top:12px}
+.tk-art:not(:empty)+.tk .tk-main{display:none}
+.tk-art:not(:empty)+.tk .tk-qr{border-top:0}
+@container (min-width:600px){.tk-art:not(:empty)+.tk{display:none}}
 .tk{container-type:inline-size;display:flex;flex-wrap:wrap;margin-top:20px;border-radius:22px;overflow:hidden;background:linear-gradient(135deg,var(--surface2),var(--surface));border:1px solid rgba(var(--accr),.55);box-shadow:0 24px 60px -34px rgba(var(--accr),.5)}
 .tk-main{flex:1 1 360px;min-width:0;padding:clamp(20px,3vw,32px)}
 .tk-kind{display:flex;align-items:center;gap:12px;font:600 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}

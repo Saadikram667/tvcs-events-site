@@ -299,16 +299,20 @@ def test_group_endpoints_need_the_team_permission(client, db):
     assert call(client, "post", G, {"label": "Mentors"}).status_code in (302, 401, 403)
 
 
-def test_public_page_shows_a_new_group_only_when_it_has_people(client, db):
+def test_public_page_shows_a_new_group_at_once_and_its_people_when_added(client, db):
     from society.models import TeamGroup
 
     g = TeamGroup.objects.create(key="mentors", label="Mentors <b>", intro="Guides & friends", position=9)
-    assert 'id="soc-g-mentors"' not in client.get("/").content.decode()  # empty: no placeholder cards for it
-    make("mentors", "Zed One")
     html = client.get("/").content.decode()
     sec = html[html.index('id="soc-g-mentors"'):]
-    assert "Mentors &lt;b&gt;" in sec and "1 member<" in sec and "Guides &amp; friends" in sec and "Zed One" in sec
+    assert "Mentors &lt;b&gt;" in sec and "[NUMBER] members" in sec
+    assert html[html.index('id="soc-g-mentors"'):html.index('id="soc-contact"')].count('class="tc"') == 1  # one placeholder card
+    make("mentors", "Zed One")
+    html = client.get("/").content.decode()
+    sec = html[html.index('id="soc-g-mentors"'):html.index('id="soc-contact"')]
+    assert "1 member<" in sec and "Guides &amp; friends" in sec and "Zed One" in sec and "[FULL NAME]" not in sec
     pub = client.get("/api/v1/team/public/").json()["groups"]
     assert pub[-1]["id"] == "mentors" and pub[-1]["members"][0]["name"] == "Zed One"
+    TeamMember.objects.all().delete()
     g.delete()
     assert 'id="soc-g-mentors"' not in client.get("/").content.decode()

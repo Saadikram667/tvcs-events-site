@@ -5,7 +5,7 @@ import { coverImg, evMotif, evTheme, rgbOf } from '../lib/evtheme';
 import { fday } from '../lib/format';
 import { currentEventId, currentPage, onEventRoute } from '../lib/router';
 import { isStaff } from '../lib/staff';
-import { getEv, now, onLayout, onTick, st, status } from '../lib/state';
+import { getEv, now, onLayout, onTick, openSeats, st, status } from '../lib/state';
 import type { Ev } from '../lib/state';
 import { loadGallery, renderGallery } from './memories';
 
@@ -16,7 +16,7 @@ function renderEventPage(id: number, e: Ev | undefined): void {
     return;
   }
   const sec = $('#evpage'), T = evTheme(e), A = rgbOf(T.a), up = e.date > now(), s = st(e), d = new Date(e.date);
-  const left = Math.max(0, e.cap - e.taken);
+  const left = openSeats(e);
   sec.style.setProperty('--ea', T.a); sec.style.setProperty('--ear', A); sec.style.setProperty('--ebr', rgbOf(T.b)); sec.style.setProperty('--e1', T.c1); sec.style.setProperty('--e2', T.c2);
   const recap = e.video && /^https?:\/\//i.test(e.videoUrl) ? html`<a class="btn btn-ghost" href="${e.videoUrl}" target="_blank" rel="noopener noreferrer">Watch recap video</a>` : '';
   // Each button exists only when its switch is on (no dead links); a past event with every switch off simply has no buttons.

@@ -8,6 +8,8 @@ Good news: a seat opened up and you are now confirmed.
 {% if token %}
 Your Ticket ID: {{ token }}
 Show the QR code (attached to this email, also shown on the website) at the door.
+Open your ticket and download it (the link works for 30 days, keep it private):
+{{ ticket_link }}
 Add to calendar: {{ calendar.google_url }}
 {% endif %}
 {{ society }}

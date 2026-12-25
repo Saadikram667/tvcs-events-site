@@ -1,5 +1,5 @@
 {% extends "email/_layout.html" %}{% block title %}Your ticket{% endblock %}{% block body %}
 <p style="margin:0 0 16px;">Hi {{ name }},</p>
-{% if waitlisted %}<p style="margin:0 0 16px;">The event is full, so you are on the <b>waitlist</b>. If a seat frees up we will email you straight away. You do not need to do anything.</p>{% else %}<p style="margin:0 0 16px;">You are registered. Here is your ticket.</p>{% endif %}
+{% if waitlisted %}<p style="margin:0 0 16px;">The event is full, so you are on the <b>waitlist</b>. The organisers choose who gets a seat that opens up. If it is you, we will email you your ticket. You do not need to do anything.</p>{% else %}<p style="margin:0 0 16px;">You are registered. Here is your ticket.</p>{% endif %}
 {% include "email/_event.html" %}{% include "email/_ticket.html" %}
 {% endblock %}

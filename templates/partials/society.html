@@ -38,10 +38,10 @@
 
     <!-- 4. OUR TEAM. The groups (Chairperson, Elective, Selected, Volunteers and any added in Admin > Team) and their order
          come from Admin > Team; the cards are partials/team_card.html. An original group nobody has been added to shows the
-         [placeholder] cards below; a group you added is left out until it has someone in it. -->
+         [placeholder] cards below; a group you added shows one placeholder card until someone is added to it. -->
     <div class="socsec" id="soc-team"{% if team_campus %} data-campus style="--campus:url('{{ team_campus }}')"{% endif %}>
       <div data-reveal><div class="eyebrow">Our team</div><h2>The people behind every event</h2></div>
-      {% for g in team %}{% if g.members or g.builtin %}
+      {% for g in team %}
       <div class="tgroup" id="{{ g.anchor }}">
         <h3 data-reveal>{{ g.label }}{% if g.key != 'chair' %} <small>{% if g.members %}{{ g.members|length }} {{ g.noun }}{{ g.members|length|pluralize }}{% else %}[NUMBER] {{ g.noun }}s{% endif %}</small>{% endif %}</h3>
         {% if g.intro %}<p data-reveal>{{ g.intro }}</p>{% endif %}
@@ -64,10 +64,12 @@
         <article class="tc" data-reveal style="--d:100"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[AREA]</span><p>[Short description: how this volunteer helps.]</p></article>
         <article class="tc" data-reveal style="--d:200"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[AREA]</span><p>[Short description: how this volunteer helps.]</p></article>
         <article class="tc" data-reveal style="--d:300"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[AREA]</span><p>[Short description: how this volunteer helps.]</p></article>
+        {% else %}
+        <article class="tc" data-reveal style="--d:0"><div class="tph" aria-hidden="true"><span>[PHOTO]</span></div><b>[FULL NAME]</b><span class="tag">[ROLE]</span><p>[Short description: what this person does.]</p></article>
         {% endif %}
         </div>
       </div>
-      {% endif %}{% endfor %}
+      {% endfor %}
     </div>
 
     <!-- 5. CONTACT THE SOCIETY HEAD -->
@@ -95,7 +97,7 @@
         <details class="faq"><summary>Who can take part?</summary><p>{{ T.faq_eligible }}</p></details>
         <details class="faq"><summary>Is there a membership, and how do I join?</summary><p>{{ T.faq_membership }}</p></details>
         <details class="faq"><summary>How do I register for an event?</summary><p>Open the Events section on the home page, pick an event and choose Register once registration is open. Each Student ID/ARN number can register once per event, and your ticket appears on screen.</p></details>
-        <details class="faq"><summary>What if an event is full?</summary><p>You can join the waitlist. If a seat opens up, people on the waitlist move up in the order they joined.</p></details>
+        <details class="faq"><summary>What if an event is full?</summary><p>You can join the waitlist while it has room. If a seat opens up, the organisers choose who gets it and we email that person their ticket. Once the waitlist is full too, registration closes.</p></details>
         <details class="faq"><summary>How do I get my certificate?</summary><p>Check in at the event, and send your feedback if the event asks for it. Then open the Certificates page, enter your Student ID/ARN number and the email you registered with, and download your certificate as a PNG or JPG. Anyone can verify a certificate with its ID.</p></details>
         <details class="faq"><summary>Do events cost anything?</summary><p>{{ T.faq_cost }}</p></details>
         <details class="faq"><summary>How can I volunteer or join the team?</summary><p>{{ T.faq_volunteer }}</p></details>

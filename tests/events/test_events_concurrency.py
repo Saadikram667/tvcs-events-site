@@ -60,16 +60,17 @@ def post_register(event_id, i, key=None, student=None):
 
 
 def test_100_students_60_seats(mk_event):
-    ev = mk_event(capacity=60)
+    ev = mk_event(capacity=60, waitlist_capacity=30)
     workers = max_workers(100)
     out = run_parallel([post_register(ev.pk, i) for i in range(1, 101)], workers)
-    assert Counter(code for code, _ in out) == {201: 100}
+    assert Counter(code for code, _ in out) == {201: 90, 409: 10}
+    assert {b["error"]["code"] for code, b in out if code == 409} == {"event_full"}
     regs = list(Registration.objects.filter(event=ev).order_by("join_order"))
-    assert Counter(r.status for r in regs) == {"confirmed": 60, "waitlisted": 40}
-    assert [r.join_order for r in regs] == list(range(1, 101))  # unique and gap-free
-    assert len({r.student_id_normalized for r in regs}) == 100 and len({r.ticket_token_hash for r in regs}) == 100
+    assert Counter(r.status for r in regs) == {"confirmed": 60, "waitlisted": 30}
+    assert [r.join_order for r in regs] == list(range(1, 91))  # unique and gap-free
+    assert len({r.student_id_normalized for r in regs}) == 90 and len({r.ticket_token_hash for r in regs}) == 90
     assert all(r.status == "confirmed" for r in regs[:60]) and all(r.status == "waitlisted" for r in regs[60:])  # joining order wins
-    assert Counter(b["registration"]["status"] for _, b in out) == {"confirmed": 60, "waitlisted": 40}
+    assert Counter(b["registration"]["status"] for code, b in out if code == 201) == {"confirmed": 60, "waitlisted": 30}
     print(f"\n100 requests on {workers} concurrent connections")
 
 
@@ -91,14 +92,24 @@ def test_same_idempotency_key_concurrently_returns_one_result(mk_event):
     assert Registration.objects.filter(event=ev).count() == 1 and OutboxMessage.objects.filter(kind="ticket").count() == 1
 
 
-def test_concurrent_cancels_promote_exactly_the_free_seats(mk_event, base):
-    ev = mk_event(capacity=20)
+def test_concurrent_promotions_fill_exactly_the_free_seats(mk_event, base):
+    ev = mk_event(capacity=20, waitlist_capacity=20)
     for i in range(1, 41):
         s.register(ev.pk, {"full_name": "Ayesha Khan", "father_name": "Imran Khan", "email": f"s{i}@college.edu", "student_id": f"CS-{10000 + i}",
                            "department": "[DEPARTMENT 1]", "semester": 3, "consent": True}, now=base)
     first_ten = list(Registration.objects.filter(event=ev, status="confirmed").order_by("join_order").values_list("pk", flat=True)[:10])
     run_parallel([(lambda pk=pk: s.cancel_registration(pk, now=base)) for pk in first_ten] * 2, max_workers(20))  # every cancel twice
+
+    def promote(pk):
+        try:
+            s.promote_registration(pk, now=base)
+        except s.ServiceError as e:
+            return e.code
+
+    waiting = list(Registration.objects.filter(event=ev, status="waitlisted").values_list("pk", flat=True))
+    assert len(waiting) == 20
+    out = run_parallel([(lambda pk=pk: promote(pk)) for pk in waiting], max_workers(20))  # 20 clicks for 10 seats
+    assert Counter(out) == {None: 10, "no_free_seat": 10}
     regs = Registration.objects.filter(event=ev)
     assert Counter(r.status for r in regs) == {"confirmed": 20, "waitlisted": 10, "cancelled": 10}
-    assert set(regs.filter(status="confirmed", promoted_at__isnull=False).values_list("join_order", flat=True)) == set(range(21, 31))
     assert OutboxMessage.objects.filter(kind="waitlist_promotion").count() == 10  # one email per promoted student, no repeats

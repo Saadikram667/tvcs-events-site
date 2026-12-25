@@ -2,7 +2,7 @@
 import { $, $$, html, pad, raw, setC, setHtml, setT, motion } from '../lib/dom';
 import { artBg } from '../lib/evtheme';
 import { dur, durMin, fday } from '../lib/format';
-import { getEv, now, onFirstLoad, onLayout, onTick, st, status, upcoming } from '../lib/state';
+import { getEv, now, onFirstLoad, onLayout, onTick, openSeats, st, status, upcoming } from '../lib/state';
 import type { Ev } from '../lib/state';
 import { initIdeas } from './ideas';
 import { initPanels } from './panels';
@@ -22,7 +22,7 @@ export function updateCur(): void {
 
 export function optLabel(e: Ev): string {
   const s = st(e), n = now();
-  return e.name + ' (' + (s.k === 'soon' ? 'opens in ' + durMin(e.o - n) : s.k === 'closed' ? 'closed' : s.k === 'full' ? 'full, waitlist' : 'open') + ')';
+  return e.name + ' (' + (s.k === 'soon' ? 'opens in ' + durMin(e.o - n) : s.k === 'closed' ? 'closed' : s.k === 'full' ? 'full, waitlist' : s.k === 'sold' ? 'full' : 'open') + ')';
 }
 
 function renderUpcoming(): void {
@@ -59,11 +59,11 @@ function liveText(): void {
     const s = st(e), b = card.querySelector<HTMLButtonElement>('[data-reg]');
     setT(el, s.t); setC(el, 'st ' + s.k);
     if (b) {
-      b.disabled = s.k === 'soon' || s.k === 'closed';
+      b.disabled = s.k !== 'open' && s.k !== 'full';
       setC(b, 'btn ' + (s.k === 'open' ? 'btn-red' : 'btn-ghost'));
-      setT(b, s.k === 'open' ? 'Register' : s.k === 'full' ? 'Join waitlist' : s.k === 'soon' ? 'Opens soon' : 'Closed');
+      setT(b, s.k === 'open' ? 'Register' : s.k === 'full' ? 'Join waitlist' : s.k === 'sold' ? 'Full' : s.k === 'soon' ? 'Opens soon' : 'Closed');
     }
-    const left = e.cap - e.taken, off = s.k === 'off'; // no online registration: seat counts would mislead
+    const left = openSeats(e), off = s.k === 'off'; // no online registration: seat counts would mislead
     const seats = card.querySelector<HTMLElement>('[data-seats]'); if (seats) setT(seats, off ? '' : left > 0 ? left + ' of ' + e.cap + ' seats left' : 'No seats left');
     const bar = card.querySelector<HTMLElement>('[data-bar]'); if (bar) bar.style.width = off ? '0' : Math.min(100, Math.round(e.taken / e.cap * 100)) + '%';
   });
@@ -81,7 +81,7 @@ function liveText(): void {
 let typing = false, typedOnce = false;
 function nextLine(): string {
   const e = upcoming().filter((x) => st(x).k !== 'closed')[0];
-  return e ? e.name + ', ' + fday(e.date) + (e.regOn ? ', ' + Math.max(0, e.cap - e.taken) + ' seats left' : '') : 'no events scheduled yet';
+  return e ? e.name + ', ' + fday(e.date) + (e.regOn ? ', ' + openSeats(e) + ' seats left' : '') : 'no events scheduled yet';
 }
 function typeNext(): void {
   if (typedOnce) return; typedOnce = true;

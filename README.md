@@ -95,7 +95,7 @@ See [docs/MEDIA.md](docs/MEDIA.md) *(written by the media stage)*. Images (JPG, 
 
 ## 12. Business rules
 
-Opening/closing is checked on the **server clock**; registration closes at the earlier of the closing time and the event start. One registration per normalised Student ID per event (case, whitespace and look-alike dashes ignored). Seats are claimed in one transaction under a row lock; overflow joins the waitlist in joining order and moves up when a seat frees or capacity rises. Lowering capacity never removes anyone. Check-in is by organisers (QR scan or manual) inside the event's check-in window. Feedback needs a matching ticket, confirmed seat and check-in, once per registration, and is visible to staff only. Certificates need the event's policy (check-in and feedback by default), are unguessable, verifiable and revocable.
+Opening/closing is checked on the **server clock**; registration closes at the earlier of the closing time and the event start. One registration per normalised Student ID per event (case, whitespace and look-alike dashes ignored). Seats are claimed in one transaction under a row lock; overflow joins the waitlist (size set per event, `waitlist_capacity`, default 10, 0 for none), then registration closes. Nobody moves up automatically: staff press "Move to list", and one seat is held for each waiting student meanwhile. Lowering capacity never removes anyone. Check-in is by organisers (QR scan or manual) inside the event's check-in window. Feedback needs a matching ticket, confirmed seat and check-in, once per registration, and is visible to staff only. Certificates need the event's policy (check-in and feedback by default), are unguessable, verifiable and revocable.
 
 ## 13. Environment variables
 

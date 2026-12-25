@@ -1,6 +1,6 @@
 {% autoescape off %}Hi {{ name }},
 
-{% if waitlisted %}The event is full, so you are on the waitlist. If a seat frees up we will email you straight away.{% else %}You are registered. Here is your ticket.{% endif %}
+{% if waitlisted %}The event is full, so you are on the waitlist. The organisers choose who gets a seat that opens up. If it is you, we will email you your ticket.{% else %}You are registered. Here is your ticket.{% endif %}
 
 {{ event.name }}
 {{ when }}
@@ -8,6 +8,8 @@
 {% if token %}
 Your Ticket ID: {{ token }}
 Show the QR code (attached to this email, also shown on the website) at the door. Keep the Ticket ID: you need it for feedback and your certificate.
+Open your ticket and download it (the link works for 30 days, keep it private):
+{{ ticket_link }}
 Add to calendar: {{ calendar.google_url }}
 {% endif %}
 {{ society }}

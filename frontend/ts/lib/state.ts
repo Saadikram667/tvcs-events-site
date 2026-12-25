@@ -8,7 +8,7 @@ import { get } from '../api/client';
 export interface ApiEvent {
   id: number; name: string; category: string; venue: string; starts_at: string;
   registration_opens_at: string; registration_closes_at: string; registration_cutoff: string;
-  capacity: number; seats_taken: number; seats_left: number; state: string; is_past: boolean;
+  capacity: number; seats_taken: number; seats_left: number; waitlist_count: number; waitlist_capacity: number; state: string; is_past: boolean;
   theme: number; about: string; video_url: string; has_video: boolean; checked_in_count: number;
   registration_enabled?: boolean; feedback_enabled?: boolean; certificates_enabled?: boolean;
   cover?: { url: string; focus_x: number; focus_y: number } | null;
@@ -19,11 +19,14 @@ export interface Cover { url: string; fx: number; fy: number }
 export interface Ev {
   id: number; name: string; cat: string; date: number; o: number; c: number; cap: number; venue: string;
   video: boolean; videoUrl: string; theme: number; about: string; taken: number; attended: number;
+  /** Students on the waitlist, and how many it takes (set per event in Admin; 0: no waitlist). */
+  wait: number; wcap: number;
   /** The three per-event switches (default true). regOn=false: attendance is recorded by staff, no public form. */
   regOn: boolean; fbOn: boolean; certOn: boolean;
   cover: Cover | null;
 }
-export type StKind = 'soon' | 'open' | 'full' | 'closed' | 'off';
+/** full: no open seat but the waitlist has room. sold: the waitlist is full too, nobody else can register. */
+export type StKind = 'soon' | 'open' | 'full' | 'sold' | 'closed' | 'off';
 export interface St { k: StKind; t: string }
 
 let events: Ev[] = [];
@@ -41,13 +44,18 @@ export const past = (): Ev[] => events.filter((e) => e.date <= now()).sort((a, b
 export const getDepartments = (): string[] => departments;
 
 import { dur } from './format';
+/** Seats a new registration can have: one is held for each waiting student (same rule as open_seats on the server). */
+export const openSeats = (e: Ev): number => Math.max(0, e.cap - e.taken - e.wait);
 /** Registration closes at the earlier of "closes" and the event start. */
 export function st(e: Ev): St {
   const n = now(), cut = Math.min(e.c, e.date);
   if (!e.regOn) return { k: 'off', t: 'No online registration' };
   if (n < e.o) return { k: 'soon', t: 'Opens in ' + dur(e.o - n) };
   if (n > cut) return { k: 'closed', t: 'Registration closed' };
-  if (e.taken >= e.cap) return { k: 'full', t: 'Full, waitlist open' };
+  if (!openSeats(e)) {
+    const w = e.wcap - e.wait;
+    return w > 0 ? { k: 'full', t: 'Full, waitlist open (' + w + (w === 1 ? ' place' : ' places') + ' left)' } : { k: 'sold', t: 'Full, registration closed' };
+  }
   return { k: 'open', t: 'Open, closes in ' + dur(cut - n) };
 }
 
@@ -57,7 +65,7 @@ function conv(a: ApiEvent): Ev {
     o: Date.parse(a.registration_opens_at), c: Date.parse(a.registration_closes_at),
     cap: Math.max(1, Number(a.capacity) || 1), venue: String(a.venue), video: !!a.has_video, videoUrl: String(a.video_url || ''),
     theme: Number.isInteger(a.theme) ? a.theme : -1, about: String(a.about || ''),
-    taken: Number(a.seats_taken) || 0, attended: Number(a.checked_in_count) || 0,
+    taken: Number(a.seats_taken) || 0, wait: Number(a.waitlist_count) || 0, wcap: Number(a.waitlist_capacity) || 0, attended: Number(a.checked_in_count) || 0,
     regOn: a.registration_enabled !== false, fbOn: a.feedback_enabled !== false, certOn: a.certificates_enabled !== false,
     cover: a.cover && typeof a.cover.url === 'string' && a.cover.url
       ? { url: a.cover.url, fx: Math.min(100, Math.max(0, Number(a.cover.focus_x) || 50)), fy: Math.min(100, Math.max(0, Number(a.cover.focus_y) || 50)) }

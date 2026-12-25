@@ -66,6 +66,7 @@ def build_message(msg):
             raise Skip("not confirmed")
         if reg.status == Registration.CONFIRMED:
             ctx["token"] = svc.ticket_token_for(reg)
+            ctx["ticket_link"] = svc.build_ticket_link(reg.pk)
             qr = svc.qr_png(ctx["token"])
         if msg.kind == OutboxMessage.TICKET:
             subject = f"You are on the waitlist for {ev.name}" if ctx["waitlisted"] else f"Your ticket for {ev.name}"
@@ -82,7 +83,7 @@ def build_message(msg):
         mail.mixed_subtype = "related"  # the HTML part references the image as cid:ticket-qr
         img = MIMEImage(qr, "png")
         img.add_header("Content-ID", "<ticket-qr>")
-        img.add_header("Content-Disposition", "inline", filename="ticket-qr.png")
+        img.add_header("Content-Disposition", "attachment", filename="ticket-qr.png")  # still shown in the body through its Content-ID, and now saveable as a file
         mail.attach(img)
     return mail
 
@@ -93,15 +94,31 @@ def _deliver(mail, connection):
     return mail.send(fail_silently=False)
 
 
-def claim(limit, now=None):
-    """Lease up to `limit` due messages (see module docstring). Returns the claimed ids."""
+def send_soon():
+    """Best effort, right after a request queued mail: try to send now so a ticket link does not wait for the daily cron.
+    The cron stays the retry path. Skipped on the console and dummy backends, which print or discard mail and would
+    mark the row "sent" although nobody got anything. Never raises: the request that queued the mail must not fail on SMTP."""
+    if settings.EMAIL_BACKEND.endswith(("console.EmailBackend", "dummy.EmailBackend")):
+        return
+    try:
+        drain(limit=3, budget_seconds=8, chunk=3, recent=120)  # only mail this request just queued; the daily cron clears any backlog
+    except Exception as exc:  # noqa: BLE001
+        log.warning("send_soon failed: %s", type(exc).__name__)
+
+
+def claim(limit, now=None, recent=None):
+    """Lease up to `limit` due messages (see module docstring). Returns the claimed ids.
+    `recent` (seconds) keeps only messages queued that recently, so send_soon sends the mail its own request queued
+    and does not spend its turn on an old backlog."""
     now = now or timezone.now()
     with transaction.atomic():
         OutboxMessage.objects.filter(status=OutboxMessage.QUEUED, attempts__gte=MAX_ATTEMPTS, available_at__lte=now).update(
             status=OutboxMessage.FAILED, last_error="Gave up: the sender stopped before finishing this message several times.")
-        ids = list(OutboxMessage.objects.select_for_update(skip_locked=True)
-                   .filter(status__in=[OutboxMessage.QUEUED, OutboxMessage.FAILED], available_at__lte=now, attempts__lt=MAX_ATTEMPTS)
-                   .order_by("available_at", "id").values_list("pk", flat=True)[:limit])
+        due = OutboxMessage.objects.select_for_update(skip_locked=True).filter(
+            status__in=[OutboxMessage.QUEUED, OutboxMessage.FAILED], available_at__lte=now, attempts__lt=MAX_ATTEMPTS)
+        if recent:
+            due = due.filter(created_at__gte=now - timedelta(seconds=recent))
+        ids = list(due.order_by("available_at", "id").values_list("pk", flat=True)[:limit])
         # the select above locked the rows; bump attempts and lease them before the lock is released
         OutboxMessage.objects.filter(pk__in=ids).update(attempts=F("attempts") + 1, available_at=now + timedelta(seconds=LEASE_SECONDS))
     return ids
@@ -121,7 +138,7 @@ def _finish(pk, ok, error="", now=None):
                                                    available_at=now + timedelta(minutes=2 ** row.attempts))
 
 
-def drain(limit=None, budget_seconds=None, chunk=5):
+def drain(limit=None, budget_seconds=None, chunk=5, recent=None):
     """Send due messages. Bounded by `limit` messages and `budget_seconds`. Returns counts."""
     limit = settings.OUTBOX_BATCH_SIZE if limit is None else limit
     deadline = time.monotonic() + (settings.OUTBOX_TIME_BUDGET_SECONDS if budget_seconds is None else budget_seconds)
@@ -130,7 +147,7 @@ def drain(limit=None, budget_seconds=None, chunk=5):
     done = 0
     try:
         while done < limit and time.monotonic() < deadline:
-            ids = claim(min(chunk, limit - done))
+            ids = claim(min(chunk, limit - done), recent=recent)
             if not ids:
                 break
             for pk in ids:

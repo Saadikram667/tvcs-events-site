@@ -256,14 +256,22 @@ def mark_outbox_failed(msg, error, now=None):
 # --------------------------------------------------------------------------- events
 
 
-def event_state(event, taken, now):
+def open_seats(event, taken, waiting):
+    """Seats a new registration can have. One is held for each waiting student, so a freed seat is staff's to give, not the next visitor's."""
+    return max(0, event.capacity - taken - waiting)
+
+
+def event_state(event, taken, now, waiting=0):
+    """full: no open seat but the waitlist has room. sold: the waitlist is full too."""
     if not event.registration_enabled:
         return "off"  # the event stays listed, but there is no online registration for it
     if now < event.registration_opens_at:
         return "soon"
     if now >= event.registration_cutoff:
         return "closed"
-    return "full" if taken >= event.capacity else "open"
+    if open_seats(event, taken, waiting):
+        return "open"
+    return "full" if waiting < event.waitlist_capacity else "sold"
 
 
 def with_counts(qs):
@@ -322,7 +330,7 @@ def _clean_event_data(d, instance=None):
             if key not in d:
                 raise ServiceError("validation", f"{key} is required.", fields={key: "Required."})
             out[key] = _parse_dt(d[key], key)
-    for key, lo, hi, default in (("capacity", 1, 5000, None), ("theme", -1, 7, -1),
+    for key, lo, hi, default in (("capacity", 1, 5000, None), ("waitlist_capacity", 0, 5000, 10), ("theme", -1, 7, -1),
                                  ("check_in_opens_minutes_before", 0, 10080, 60), ("check_in_closes_minutes_after", 0, 10080, 240)):
         v = _int_field(d, key, lo, hi, default if instance is None else None)
         if v is None and key == "capacity" and instance is None:
@@ -369,7 +377,7 @@ def create_event(data, actor=None, ip=None, now=None):
 
 
 def update_event(event_id, data, actor=None, ip=None, now=None):
-    """Lowering capacity never removes anyone. Raising it promotes waitlisted students (FIFO)."""
+    """Lowering capacity or the waitlist size never removes anyone. Raising capacity moves nobody up: staff do that (promote_registration)."""
     vals = _clean_event_data(data, instance=True)
     with transaction.atomic():
         ev = Event.objects.select_for_update().filter(pk=event_id).first()
@@ -384,10 +392,9 @@ def update_event(event_id, data, actor=None, ip=None, now=None):
         ev.save()
         if old_cover is not None and ev.cover_id != old_cover.pk:
             _discard_cover(old_cover)
-        promoted = _promote_waitlist(ev, now or server_now())
-        if changed or promoted:
-            audit(actor, "event.update", ev.pk, {"changed": changed, "promoted": promoted}, ip, now)
-    return ev, promoted
+        if changed:
+            audit(actor, "event.update", ev.pk, {"changed": changed}, ip, now)
+    return ev
 
 
 def _discard_cover(asset):
@@ -418,21 +425,27 @@ def _fingerprint(event_id, c):
     return hashlib.sha256(f"{event_id}|{c['student_id_normalized']}|{c['email']}".encode()).hexdigest()
 
 
-def _promote_waitlist(event, now):
-    """Caller holds the event row lock. Fills free seats from the waitlist, oldest join order first."""
-    free = event.capacity - event.registrations.filter(status=Registration.CONFIRMED).count()
-    if free <= 0:
-        return 0
-    promoted = list(
-        event.registrations.select_for_update().filter(status=Registration.WAITLISTED, deleted_at__isnull=True).order_by("join_order")[:free]
-    )
-    for reg in promoted:
+def promote_registration(registration_id, actor=None, ip=None, now=None):
+    """Staff moves one waitlisted student onto the list and queues the "a seat opened" email. Nobody moves up by themselves.
+    Needs a free seat: raise the capacity or remove a registration first."""
+    now = now or server_now()
+    with transaction.atomic():
+        event_id = Registration.objects.filter(pk=registration_id).values_list("event_id", flat=True).first()
+        if event_id is None:
+            raise ServiceError("registration_not_found", "Registration not found.", status=404)
+        event = Event.objects.select_for_update().get(pk=event_id)
+        reg = Registration.objects.select_for_update().get(pk=registration_id)
+        if reg.status != Registration.WAITLISTED or reg.deleted_at is not None:
+            raise ServiceError("not_waitlisted", "This student is not on the waitlist.", status=409)
+        if event.registrations.filter(status=Registration.CONFIRMED).count() >= event.capacity:
+            raise ServiceError("no_free_seat", "No seat is free. Raise the capacity or remove a registration first.", status=409)
         reg.status, reg.promoted_at = Registration.CONFIRMED, now
         reg.save(update_fields=["status", "promoted_at"])
         queue_email(OutboxMessage.PROMOTION, reg.email,
                     {"registration_id": reg.pk, "event_id": event.pk, "event_name": event.name, "starts_at": iso(event.starts_at)},
                     f"promotion:{reg.public_id}", now)
-    return len(promoted)
+        audit(actor, "registration.promote", reg.pk, {"event_id": event.pk, "student_id": reg.student_id_normalized}, ip, now)
+    return reg
 
 
 def register(event_id, data, idempotency_key=None, now=None):
@@ -467,8 +480,14 @@ def register(event_id, data, idempotency_key=None, now=None):
             raise ServiceError("duplicate_registration",
                                DUPLICATE_MSG, status=409, fields={"student_id": "Already registered for this event."})
         taken = Registration.objects.filter(event=event, status=Registration.CONFIRMED).count()
+        status = Registration.CONFIRMED
+        waiting = Registration.objects.filter(event=event, status=Registration.WAITLISTED).count()
+        if not open_seats(event, taken, waiting):  # the next few go on the waitlist, then registration is closed
+            if waiting >= event.waitlist_capacity:
+                raise ServiceError("event_full", "This event is full. Registration is closed.", status=409)
+            status = Registration.WAITLISTED
         last = Registration.objects.filter(event=event).aggregate(m=Max("join_order"))["m"] or 0  # cancelled rows keep their order, so it never repeats
-        reg = Registration(event=event, status=Registration.CONFIRMED if taken < event.capacity else Registration.WAITLISTED,
+        reg = Registration(event=event, status=status,
                            join_order=last + 1, idempotency_key=key, request_fingerprint=fp, consented_at=now, **c)
         token = ticket_token_for(reg)
         reg.ticket_token_hash = hash_token(token)
@@ -493,7 +512,7 @@ def _replay(prior, event_id, fp):
 
 
 def cancel_registration(registration_id, actor=None, ip=None, now=None):
-    """Soft delete. A freed seat goes to the first waitlisted student, who is queued an email."""
+    """Soft delete. A freed seat stays free until staff give it to someone on the waitlist (promote_registration)."""
     now = now or server_now()
     with transaction.atomic():
         event_id = Registration.objects.filter(pk=registration_id).values_list("event_id", flat=True).first()
@@ -501,27 +520,45 @@ def cancel_registration(registration_id, actor=None, ip=None, now=None):
             raise ServiceError("registration_not_found", "Registration not found.", status=404)
         event = Event.objects.select_for_update().get(pk=event_id)
         reg = Registration.objects.select_for_update().get(pk=registration_id)
-        promoted = 0
         if reg.status != Registration.CANCELLED:
             reg.status, reg.deleted_at = Registration.CANCELLED, now
             reg.save(update_fields=["status", "deleted_at"])
-            promoted = _promote_waitlist(event, now)
-            audit(actor, "registration.cancel", reg.pk, {"event_id": event.pk, "student_id": reg.student_id_normalized, "promoted": promoted}, ip, now)
-    return reg, promoted
+            audit(actor, "registration.cancel", reg.pk, {"event_id": event.pk, "student_id": reg.student_id_normalized}, ip, now)
+    return reg
 
 
 # --------------------------------------------------------------------------- ticket recovery
 
 RECOVERY_SALT = "events.ticket-recovery"
-GENERIC_RECOVERY = {"status": "ok", "message": "If a ticket matches those details, we have emailed a link to it. The link works for one hour."}
+GENERIC_RECOVERY = {"status": "ok", "message": "If a ticket matches those details, we have emailed a link to it. It can take a minute and may land in your spam or junk folder, so check there too. The link works for one hour."}
 
 
 def recovery_ttl():
     return int(getattr(settings, "TICKET_RECOVERY_TTL_SECONDS", 3600))
 
 
+TICKET_LINK_SALT = "events.ticket-link"
+
+
+def ticket_link_ttl():
+    return int(getattr(settings, "TICKET_LINK_TTL_SECONDS", 30 * 86400))
+
+
 def build_recovery_link(registration_id):
     return f"{settings.PUBLIC_SITE_URL}/ticket/recover/{signing.dumps({'r': registration_id}, salt=RECOVERY_SALT)}/"
+
+
+def build_ticket_link(registration_id):
+    """The button in the ticket email: opens the ticket on the site. Long-lived (the email already holds the QR and the ticket ID)."""
+    return f"{settings.PUBLIC_SITE_URL}/ticket/recover/{signing.dumps({'r': registration_id}, salt=TICKET_LINK_SALT)}/"
+
+
+def load_link(token):
+    """Data of a ticket link: the one-hour link from "find my ticket" or the long-lived one from the ticket email. Raises BadSignature."""
+    try:
+        return signing.loads(str(token), salt=RECOVERY_SALT, max_age=recovery_ttl())
+    except signing.BadSignature:
+        return signing.loads(str(token), salt=TICKET_LINK_SALT, max_age=ticket_link_ttl())
 
 
 def request_recovery(student_id, email, now=None):
@@ -541,7 +578,7 @@ def request_recovery(student_id, email, now=None):
 
 def redeem_recovery(token):
     try:
-        data = signing.loads(str(token), salt=RECOVERY_SALT, max_age=recovery_ttl())
+        data = load_link(token)
         reg = Registration.objects.select_related("event").get(pk=data["r"], deleted_at__isnull=True)
     except (signing.BadSignature, Registration.DoesNotExist, KeyError, TypeError):
         raise ServiceError("recovery_link_invalid", "This link is invalid or has expired. Request a new one.", status=400)

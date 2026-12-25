@@ -1,5 +1,7 @@
 {% if token %}<p style="margin:16px 0 4px;">Your Ticket ID</p>
 <p style="margin:0 0 12px;font-family:Consolas,Menlo,monospace;font-size:18px;font-weight:bold;letter-spacing:1px;">{{ token }}</p>
 {% if has_qr %}<p style="margin:0 0 12px;"><img src="cid:ticket-qr" width="180" height="180" alt="QR code of your ticket" style="display:block;border:1px solid #ddd6c6;"></p>{% endif %}
-<p style="margin:0 0 12px;color:#4a463e;">Show the QR code at the door. For feedback and your certificate you will need your Student ID and this registered email address.</p>
+<p style="margin:0 0 12px;color:#4a463e;">Show the QR code at the door. For feedback and your certificate you will need your Student ID and this registered email address. The QR code is also attached to this email as a file you can save.</p>
+<p style="margin:0 0 8px;"><a href="{{ ticket_link }}" style="display:inline-block;padding:12px 20px;background:#121214;color:#ece8df;text-decoration:none;border-radius:6px;">Open my ticket and download it</a></p>
+<p style="margin:0 0 12px;font-size:13px;color:#4a463e;">The button opens your ticket on the website, with a Download ticket button. The link works for 30 days. Keep this email private: anyone who has the link can see your ticket.</p>
 <p style="margin:0;"><a href="{{ calendar.google_url }}" style="color:#7a5b00;">Add to Google Calendar</a></p>{% endif %}

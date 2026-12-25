@@ -180,7 +180,7 @@ function groupManager(groups: Group[], reload: () => void): HTMLElement {
         g.builtin || g.count === 0 ? null : h('small', { class: 'note', text: 'To delete this group, first move or remove its people.' })));
     });
     return h('div', {}, h('div', { class: 'mmrow' },
-      h('span', { class: 'mmcap' }, `${i + 1}. ${g.label}`, h('br'), h('small', { text: `${g.count} ${g.count === 1 ? 'person' : 'people'}${g.builtin ? '' : ' · added by you; hidden on the page until it has someone'}` })),
+      h('span', { class: 'mmcap' }, `${i + 1}. ${g.label}`, h('br'), h('small', { text: `${g.count} ${g.count === 1 ? 'person' : 'people'}${g.builtin ? '' : ' · added by you'}` })),
       up, down, edit), holder);
   });
   const nl = input({ type: 'text', maxlength: 60, autocomplete: 'off', placeholder: 'e.g. Alumni advisors' });
@@ -190,9 +190,9 @@ function groupManager(groups: Group[], reload: () => void): HTMLElement {
     if (!nl.value.trim()) { clear(msg); msg.append(errBox('Enter a name for the group.')); nl.focus(); return; }
     api('POST', 'team/groups/', { label: nl.value.trim(), intro: ni.value.trim() }).then(() => { toast('Group added at the end. Move it where you want it, then add people to it.'); reload(); }, fail);
   });
-  return h('details', { class: 'adm-more', style: 'margin-bottom:14px' },
+  return h('details', { class: 'adm-more', style: 'margin-bottom:14px', open: '' },
     h('summary', { text: 'Groups on the Our Team page: add, rename and change the order' }),
-    h('p', { class: 'note', text: 'Each group is a heading with its own cards, like Selected members. The page shows them top to bottom in this order. A group you add appears on the page once it has at least one person.' }),
+    h('p', { class: 'note', text: 'Each group is a heading with its own cards, like Selected members. The page shows them top to bottom in this order. A group you add shows on the page at once, with a placeholder card until you add someone to it.' }),
     ...rows,
     h('div', { class: 'er', style: 'margin-top:12px' }, h('div', {}, h('label', {}, 'New group name', nl)), h('div', {}, h('label', {}, 'Line under the heading', ni)),
       h('div', { style: 'grid-column:1/-1' }, create)),
@@ -253,10 +253,8 @@ export const team: TabModule = async (body, ctx, alive) => {
     groups = data.groups;
     clear(list);
     clear(addHost);
-    const wasOpen = groupsHost.querySelector('details')?.open ?? false;
     clear(groupsHost);
     groupsHost.append(groupManager(groups, () => void load()));
-    if (wasOpen) groupsHost.querySelector('details')?.setAttribute('open', '');
     for (const g of data.groups) {
       const rows = data.items.filter((m) => m.group === g.id);
       list.append(h('h3', { style: 'margin:22px 0 4px', text: `${g.label} (${rows.length})` }));

@@ -17,7 +17,7 @@ DEFAULT_GROUPS = [("chair", "Chairperson"), ("elective", "Elective members"), ("
 
 def team_groups() -> list[dict]:
     """The Our Team groups in page order, each with its published members, for templates/partials/society.html.
-    A built-in group with nobody in it keeps its [placeholder] cards; an empty group you added is left out of the page.
+    A group with nobody in it keeps its [placeholder] cards (built-in groups several, a group you added one).
     If a table cannot be read the page still loads, with the four original groups empty."""
     fallback = [(k, label) for k, label in DEFAULT_GROUPS]
     texts = Texts()

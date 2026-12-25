@@ -21,7 +21,7 @@ from staff import ratelimit
 from society import storage
 from staff.inputs import clamp_int
 
-from . import services as svc
+from . import mailer, services as svc
 from .presenters import calendar_dict, certificate_card
 from .models import AuditLog, Certificate, Event, EventIdea, Feedback, Registration, Testimonial
 
@@ -144,13 +144,14 @@ def event_dict(e, now, staff=False):
         "id": e.pk, "name": e.name, "category": e.category, "venue": e.venue, "starts_at": svc.iso(e.starts_at),
         "registration_opens_at": svc.iso(e.registration_opens_at), "registration_closes_at": svc.iso(e.registration_closes_at),
         "registration_cutoff": svc.iso(e.registration_cutoff), "capacity": e.capacity, "seats_taken": taken,
-        "seats_left": max(0, e.capacity - taken), "state": svc.event_state(e, taken, now), "is_past": e.starts_at <= now,
+        "seats_left": svc.open_seats(e, taken, e.waitlist_count), "waitlist_count": e.waitlist_count, "waitlist_capacity": e.waitlist_capacity,
+        "state": svc.event_state(e, taken, now, e.waitlist_count), "is_past": e.starts_at <= now,
         "theme": e.theme, "about": e.about, "video_url": e.video_url, "has_video": bool(e.video_url), "checked_in_count": e.checked_in_count,
         "registration_enabled": e.registration_enabled, "feedback_enabled": e.feedback_enabled, "certificates_enabled": e.certificates_enabled,
         "cover": _cover(e),
     }
     if staff:
-        d.update(published=e.published, waitlist_count=e.waitlist_count, requires_checkin=e.requires_checkin, requires_feedback=e.requires_feedback,
+        d.update(published=e.published, requires_checkin=e.requires_checkin, requires_feedback=e.requires_feedback,
                  check_in_opens_minutes_before=e.check_in_opens_minutes_before, check_in_closes_minutes_after=e.check_in_closes_minutes_after,
                  cover_id=e.cover_id)
     return d
@@ -256,6 +257,8 @@ def registrations(request):
     if event_id is None:
         raise svc.ServiceError("validation", "Choose an event.", fields={"event_id": "Choose an event."})
     reg, token, replayed = svc.register(event_id, d, request.headers.get("Idempotency-Key"))
+    if not replayed:
+        mailer.send_soon()
     return JsonResponse({"registration": ticket_dict(reg, token, replayed)}, status=200 if replayed else 201)
 
 
@@ -264,7 +267,9 @@ def ticket_recover(request):
     sid = svc.normalize_student_id(request.json.get("student_id"))
     if sid and not allow("recover-student", f"{sid}:{throttle_ip(request)}"):  # per (student, IP): a stranger cannot lock the student out
         return JsonResponse(svc.GENERIC_RECOVERY, status=202)  # same answer, nothing queued
-    return JsonResponse(svc.request_recovery(request.json.get("student_id"), request.json.get("email")), status=202)
+    out = svc.request_recovery(request.json.get("student_id"), request.json.get("email"))
+    mailer.send_soon()
+    return JsonResponse(out, status=202)
 
 
 @api({"POST": None}, throttle_scope="redeem")
@@ -340,8 +345,8 @@ def staff_events(request):
 def staff_event(request, pk):
     now = svc.server_now()
     if request.method == "PATCH":
-        _, promoted = svc.update_event(pk, request.json, request.user, client_ip(request), now)
-        return JsonResponse({"event": event_dict(_event_or_404(pk), now, True), "promoted": promoted})
+        svc.update_event(pk, request.json, request.user, client_ip(request), now)
+        return JsonResponse({"event": event_dict(_event_or_404(pk), now, True)})
     if request.method == "DELETE":
         svc.delete_event(pk, request.user, client_ip(request), now)
         return JsonResponse({"deleted": True})
@@ -388,8 +393,14 @@ def staff_export(request, pk):
 
 @api({"POST": "events.cancel_registration"})
 def staff_cancel(request, pk):
-    reg, promoted = svc.cancel_registration(pk, request.user, client_ip(request))
-    return JsonResponse({"registration": reg_dict(reg, request.user), "promoted": promoted})
+    return JsonResponse({"registration": reg_dict(svc.cancel_registration(pk, request.user, client_ip(request)), request.user)})
+
+
+@api({"POST": "events.cancel_registration"})  # the same people who may take a seat away may give it
+def staff_promote(request, pk):
+    reg = svc.promote_registration(pk, request.user, client_ip(request))
+    mailer.send_soon()
+    return JsonResponse({"registration": reg_dict(reg, request.user)})
 
 
 @api({"POST": "events.check_in_registration"})

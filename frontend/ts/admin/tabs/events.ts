@@ -3,8 +3,6 @@ import { btn, clear, errBox, errText, h, input, select, toast, twoStep } from '.
 import { EVENT_TIME_ERROR, newEventTimes, plural, validateEventTimes, wallTime } from '../format';
 import { THEMES, type Ctx, type StaffEvent, type TabModule } from '../types';
 
-interface Saved { event: StaffEvent; promoted: number }
-
 function row(e: StaffEvent, ctx: Ctx): HTMLElement {
   const canEdit = ctx.can('change_event');
   const lock = !canEdit;
@@ -16,6 +14,7 @@ function row(e: StaffEvent, ctx: Ctx): HTMLElement {
     opens: input({ type: 'datetime-local', value: wallTime(e.registration_opens_at, ctx.tz), disabled: lock }),
     closes: input({ type: 'datetime-local', value: wallTime(e.registration_closes_at, ctx.tz), disabled: lock }),
     cap: input({ type: 'number', min: 1, max: 5000, value: e.capacity, disabled: lock }),
+    wcap: input({ type: 'number', min: 0, max: 5000, value: e.waitlist_capacity, disabled: lock }),
     theme: select({ disabled: lock }, [['-1', 'Automatic'], ...THEMES.map((n, i): [string, string] => [String(i), n])], String(e.theme)),
     about: input({ type: 'text', value: e.about, maxlength: 600, disabled: lock }),
     pub: input({ type: 'checkbox', checked: e.published, disabled: lock }),
@@ -36,6 +35,7 @@ function row(e: StaffEvent, ctx: Ctx): HTMLElement {
     if (f.venue.value !== e.venue) patch['venue'] = f.venue.value;
     if (f.about.value !== e.about) patch['about'] = f.about.value;
     if (Number(f.cap.value) !== e.capacity) patch['capacity'] = Number(f.cap.value);
+    if (Number(f.wcap.value) !== e.waitlist_capacity) patch['waitlist_capacity'] = Number(f.wcap.value);
     if (Number(f.theme.value) !== e.theme) patch['theme'] = Number(f.theme.value);
     if (f.pub.checked !== e.published) patch['published'] = f.pub.checked;
     if (f.reg.checked !== e.registration_enabled) patch['registration_enabled'] = f.reg.checked;
@@ -52,9 +52,9 @@ function row(e: StaffEvent, ctx: Ctx): HTMLElement {
     }
     if (!Object.keys(patch).length) return void toast('Nothing to save.');
     save.disabled = true;
-    api<Saved>('PATCH', `staff/events/${e.id}/`, patch).then(
-      async (r) => {
-        toast(r.promoted ? `Saved. ${plural(r.promoted, 'student')} from the waitlist moved up.` : 'Saved.');
+    api('PATCH', `staff/events/${e.id}/`, patch).then(
+      async () => {
+        toast('Saved.');
         await ctx.refreshEvents();
         ctx.goto('ev');
       },
@@ -75,7 +75,7 @@ function row(e: StaffEvent, ctx: Ctx): HTMLElement {
     );
   });
 
-  const status = `${e.published ? 'Public' : 'Hidden'} · ${plural(e.seats_taken, 'confirmed seat')} of ${e.capacity} · ${e.waitlist_count} waitlisted · ${e.checked_in_count} checked in`;
+  const status = `${e.published ? 'Public' : 'Hidden'} · ${plural(e.seats_taken, 'confirmed seat')} of ${e.capacity} · ${e.waitlist_count} of ${e.waitlist_capacity} waitlist places · ${e.checked_in_count} checked in`;
   const sw = (box: HTMLInputElement, id: string, label: string, help: string): HTMLElement =>
     h('div', {}, h('label', {}, box, h('b', { text: label })), h('small', { class: 'hint', id, text: help }));
   // Rarely changed settings sit in an expandable group so the common fields stay short.
@@ -87,7 +87,7 @@ function row(e: StaffEvent, ctx: Ctx): HTMLElement {
     h('div', { style: 'grid-column:1/-1' }, h('b', { text: e.name }), ' ', badge(e.registration_enabled, 'Registration'), badge(e.feedback_enabled, 'Feedback'), badge(e.certificates_enabled, 'Certificates'),
       e.published ? null : h('span', { class: 'adm-badge', text: 'Hidden' })),
     lab('Name', f.name), lab('Category', f.category), lab('Venue', f.venue),
-    lab('Event date', f.starts), lab('Registration opens', f.opens), lab('Registration closes', f.closes), lab('Seats', f.cap),
+    lab('Event date', f.starts), lab('Registration opens', f.opens), lab('Registration closes', f.closes), lab('Seats', f.cap), lab('Waitlist places (0 = no waitlist)', f.wcap),
     h('div', {}, h('label', { style: 'display:flex;gap:8px;align-items:center' }, f.pub, 'Visible on the public site')),
     h('fieldset', { class: 'adm-sw', style: 'grid-column:1/-1' }, h('legend', { text: 'Event switches (each one works on its own)' }),
       sw(f.reg, `sw-reg-${e.id}`, 'Registration', 'Off: the public form and Register buttons are hidden. The event stays visible and staff record attendance by hand.'),
@@ -114,6 +114,7 @@ function createForm(ctx: Ctx): HTMLElement {
     opens: input({ type: 'datetime-local', value: t.opens }),
     closes: input({ type: 'datetime-local', value: t.closes }),
     cap: input({ type: 'number', min: 1, max: 5000, value: 50 }),
+    wcap: input({ type: 'number', min: 0, max: 5000, value: 10 }),
   };
   const lab = (text: string, el: HTMLElement): HTMLElement => h('div', {}, h('label', {}, text, el));
   const msg = h('div');
@@ -125,7 +126,7 @@ function createForm(ctx: Ctx): HTMLElement {
     if (bad) return void msg.append(errBox(bad));
     create.disabled = true;
     api<{ event: StaffEvent }>('POST', 'staff/events/', {
-      name: f.name.value.trim(), category: f.category.value.trim() || 'Workshops', venue: f.venue.value.trim(), capacity: Number(f.cap.value) || 50,
+      name: f.name.value.trim(), category: f.category.value.trim() || 'Workshops', venue: f.venue.value.trim(), capacity: Number(f.cap.value) || 50, waitlist_capacity: Number(f.wcap.value),
       theme: -1, about: '', published: false, starts_at: f.starts.value, registration_opens_at: f.opens.value, registration_closes_at: f.closes.value,
       registration_enabled: true, feedback_enabled: true, certificates_enabled: true,
     }).then(
@@ -137,7 +138,7 @@ function createForm(ctx: Ctx): HTMLElement {
     h('summary', {}, h('b', { text: 'Add a new event' })),
     h('div', { class: 'er', style: 'margin-top:10px' },
       lab('Name', f.name), lab('Category', f.category), lab('Venue', f.venue),
-      lab('Event date', f.starts), lab('Registration opens', f.opens), lab('Registration closes', f.closes), lab('Seats', f.cap),
+      lab('Event date', f.starts), lab('Registration opens', f.opens), lab('Registration closes', f.closes), lab('Seats', f.cap), lab('Waitlist places (0 = no waitlist)', f.wcap),
       h('div', { style: 'grid-column:1/-1' }, create, msg)));
 }
 

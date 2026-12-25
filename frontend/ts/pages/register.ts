@@ -133,10 +133,10 @@ function showTicket(r: Registration): void {
   const cal = safeUrl(r.calendar?.google_url);
   const calOk = cal.startsWith('https://calendar.google.com/') ? cal : '';
   box.hidden = false;
-  setHtml(box, html`<div class="ok" role="status" tabindex="-1" id="rg-oktitle"><b>${wait ? 'You are on the waitlist' + (r.waitlist_position ? ' (position ' + r.waitlist_position + ').' : '.') : 'You are registered.'}</b> ${wait ? 'We email you if a seat opens up.' : 'Show the QR code at the door. Download the ticket to keep it on your phone.'}</div>
-<div class="tk"><div class="tk-main"><div class="tk-kind">${wait ? 'Waitlist' : 'Admit one'}<span>TVCS</span></div><h3 class="tk-ev">${ev.name}</h3>
+  setHtml(box, html`<div class="ok" role="status" tabindex="-1" id="rg-oktitle"><b>${wait ? 'You are on the waitlist' + (r.waitlist_position ? ' (position ' + r.waitlist_position + ').' : '.') : 'You are registered.'}</b> ${wait ? 'The organisers choose who gets a seat that opens up. If it is you, we email you your ticket.' : 'Show the QR code at the door. Download the ticket to keep it on your phone. We also email it to you; if it does not arrive, check your spam or junk folder.'}</div>
+<div class="tk-wrap"><div class="tk-art" id="tk-art"></div><div class="tk"><div class="tk-main"><div class="tk-kind">${wait ? 'Waitlist' : 'Admit one'}<span>TVCS</span></div><h3 class="tk-ev">${ev.name}</h3>
 <dl class="tk-dl"><div><dt>Date</dt><dd>${fday(Date.parse(ev.starts_at))}</dd></div><div><dt>Venue</dt><dd>${ev.venue}</dd></div><div><dt>Name</dt><dd>${r.full_name}</dd></div><div><dt>Student ID/ARN</dt><dd>${r.student_id}</dd></div></dl></div>
-<div class="tk-qr">${qr ? html`<img id="rg-qr" src="${qr}" width="200" height="200" alt="QR code for your ticket">` : html`<p class="hint">${wait ? 'A QR code appears here if a seat opens up.' : 'The QR code could not be shown. Use the Ticket ID.'}</p>`}<span class="tk-id">${r.ticket_token}</span></div></div>
+<div class="tk-qr">${qr ? html`<img id="rg-qr" src="${qr}" width="200" height="200" alt="QR code for your ticket">` : html`<p class="hint">${wait ? 'A QR code appears here if a seat opens up.' : 'The QR code could not be shown. Use the Ticket ID.'}</p>`}<span class="tk-id">${r.ticket_token}</span></div></div></div>
 <div class="tk-act">${wait ? '' : html`<button class="btn btn-red btn-sm" type="button" id="tk-dl">Download ticket</button>`}${calOk ? html`<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer" href="${calOk}">Add to Google Calendar</a>` : ''}<button class="btn btn-ghost btn-sm" type="button" id="rg-again">Register someone else</button></div>`);
   $('#tk-dl', box)?.addEventListener('click', () => {
     void drawTicket(r, qr).then((cv) => cv.toBlob((b) => {
@@ -146,6 +146,13 @@ function showTicket(r: Registration): void {
       setTimeout(() => URL.revokeObjectURL(url), 4000);
     }, 'image/png'));
   });
+  // the same picture the download makes, shown on wide screens in place of the plain card (CSS decides which one is visible)
+  void drawTicket(r, qr).then((cv) => {
+    const img = document.createElement('img');
+    img.src = cv.toDataURL('image/png');
+    img.alt = `${wait ? 'Waitlist' : 'Admit one'}: ${ev.name}. ${fday(Date.parse(ev.starts_at))}, ${ev.venue}. ${r.full_name}, ${r.student_id}. Ticket ID ${r.ticket_token}.`;
+    $('#tk-art', box).append(img);
+  }).catch(() => { /* the plain card stays */ });
   $('#rg-oktitle').focus();
   $('#rg-again').addEventListener('click', () => { $<HTMLFormElement>('#rg-form').reset(); seatInfo(); resetRegView(); $('#rg-name').focus(); });
 }
@@ -163,6 +170,7 @@ async function submit(ev: Event): Promise<void> {
   const bad = (id: string, msg: string): void => { const f = $(('#' + id)); f.setAttribute('aria-invalid', 'true'); setErr(err, msg); f.focus({ preventScroll: true }); err.scrollIntoView({ block: 'center', behavior: 'auto' }); }; // on a phone the banner sat above the fold, behind the header
   if (!e) return bad('rg-ev', 'Choose an event.');
   if (!e.regOn) return bad('rg-ev', 'Online registration is switched off for this event. Please choose another event.');
+  if (st(e).k === 'sold') return bad('rg-ev', 'This event is full. Registration is closed.');
   if (!name) return bad('rg-name', 'Enter your full name.');
   if (!NAME_RE.test(name)) return bad('rg-name', 'Use letters only in your name. Spaces, dots, apostrophes and dashes are fine.');
   if (!father) return bad('rg-father', 'Enter your father\'s name.');
@@ -209,7 +217,7 @@ async function recover(ev: Event): Promise<void> {
   const btn = $<HTMLButtonElement>('#tk-form button[type="submit"]'); btn.disabled = true;
   try {
     const d = await post<{ message?: string }>('tickets/recover/', { student_id: sid, email: em });
-    setHtml(out, html`<div class="ok" style="margin-top:0"><span>${d.message || 'If a ticket matches those details, we have emailed a link to it. The link works for one hour.'}</span></div>`);
+    setHtml(out, html`<div class="ok" style="margin-top:0"><span>${d.message || 'If a ticket matches those details, we have emailed a link to it. It can take a minute and may land in your spam or junk folder, so check there too. The link works for one hour.'}</span></div>`);
   } catch (x) {
     setHtml(out, GENERIC_ERR(x instanceof ApiError ? x.message : 'Something went wrong. Please try again.'));
   } finally { btn.disabled = false; }

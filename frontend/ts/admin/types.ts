@@ -21,6 +21,7 @@ export interface StaffEvent {
   about: string;
   published: boolean;
   waitlist_count: number;
+  waitlist_capacity: number;
   checked_in_count: number;
   requires_checkin: boolean;
   requires_feedback: boolean;
